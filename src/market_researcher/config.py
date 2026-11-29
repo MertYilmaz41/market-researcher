@@ -76,7 +76,7 @@ RECENT_MIN_NEGATIVE = 10  # negative reviews from the last 12 months needed to s
 
 # Local LLM via Ollama. It writes the opportunity and game summaries (summary.py). Complaint detection
 # with it was measured and not adopted (CLAUDE.md, "Review mining is keyword-only").
-LLM_URL = "http://localhost:11434"
+LLM_URL = "http://127.0.0.1:11434"  # not localhost: on Windows each new connection to it took ~2 s longer (#15)
 LLM_MODEL = "gemma4:12b"  # best of the models measured for the summaries (Nov 2026: summary_eval and a blind read)
 SUMMARY_GAMES = 10  # top-ranked games the opportunity summary reads
 SUMMARY_CTX = 16384  # context window for the summary request (its evidence is ~5-8k tokens)
