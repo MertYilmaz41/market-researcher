@@ -309,8 +309,8 @@ def run_markets(
     hi: float,
     on_step: Callable[[str, int, int], None] | None = None,
 ) -> MarketsResult:
-    """Market stats for every Steam tag from one read of every rated game on Steam's store search (~730 pages,
-    ~36 min the first time, then cached a week). A search row carries only a game's first 7 tags, so a tag's
+    """Market stats for every Steam tag from one read of every rated game on Steam (steam_search.rated_games,
+    ~4 min the first time, then cached a week). It carries only a game's first 7 tags, so a tag's
     market counts the games it is a main tag of: fewer than its search finds (docs/measurements.md).
     """
     def page(done: int, total: int) -> None:
@@ -331,8 +331,8 @@ def run_markets(
 
 
 def read_peers(http: HttpClient, on_step: Callable[[str, int, int], None] | None = None) -> peers.PeerIndex:
-    """Every rated game on Steam's store search, as the score's similar-games index (peers.py): the same read
-    as run_markets (~730 pages, ~36 min the first time, then cached a week)."""
+    """Every rated game on Steam, as the score's similar-games index (peers.py): the same read
+    as run_markets (~4 min the first time, then cached a week)."""
     def page(done: int, total: int) -> None:
         if on_step:
             on_step(_("Reading every rated game from the Steam store"), done, total)

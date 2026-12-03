@@ -77,7 +77,7 @@ SHOWN_PARTS = ("peers", "demand", "dissatisfaction", "fixability")  # only peers
 def peers_text(p: Peers | None) -> str:
     """One sentence on the similar games (current language)."""
     if p is None:
-        return _("Not measured yet: it needs the list of every rated Steam game (~36 min the first time, "
+        return _("Not measured yet: it needs the list of every rated Steam game (~4 min the first time, "
                  "then cached for a week).")
     if not p.tags:
         return _("Steam's store search doesn't list this game (it needs 10+ reviews), so its similar games "

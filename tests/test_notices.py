@@ -344,6 +344,36 @@ def test_steam_search_pages_through_a_tag():
     assert starts == [0, 100, 200] and steps == [(1, 3), (2, 3), (3, 3)] and len(games) == 9
 
 
+def test_every_rated_game_comes_from_the_store_query():
+    """#16: 1,000 games per request, in an order that doesn't change between requests."""
+    import json
+
+    from market_researcher.sources import steam_search
+
+    def item(appid, n=200, **extra):
+        return {"appid": appid, "name": f"G{appid}", "tagids": list(range(9)), "release": {"steam_release_date": 1649216400},
+                "reviews": {"summary_filtered": {"review_count": n, "percent_positive": 50}}, **extra}
+
+    english = {"summary_filtered": {"review_count": 900, "percent_positive": 90},
+               "summary_language_specific": {"review_count": 100, "percent_positive": 80}}
+    pages = {0: [item(1, best_purchase_option={"final_price_in_cents": "499", "original_price_in_cents": "999"}),
+                 item(2, n=9), item(3, content_descriptorids=[1, 3])],
+             1000: [item(4, reviews=english, content_descriptorids=[5])]}
+    steps = []
+
+    class FakeHttp:
+        def get_json(self, url, params, ttl):
+            q = json.loads(params["input_json"])["query"]
+            assert q["sort"] == 2
+            return {"response": {"metadata": {"total_matching_records": 1500}, "store_items": pages[q["start"]]}}
+
+    a, b = steam_search.games_by_tags(FakeHttp(), [], lambda d, t: steps.append((d, t)))
+    assert steps == [(1, 2), (2, 2)]
+    assert (a.appid, a.reviews, a.rating, a.price_cents, a.initial_price_cents) == (1, 200, 50, 499, 999)
+    assert str(a.release_date) == "2022-04-06" and a.tag_ids == list(range(7))
+    assert (b.appid, b.reviews, b.rating, b.price_cents) == (4, 100, 80, 0)  # the English reviews
+
+
 # ---------- parallel analysis ----------
 
 def test_run_tag_analyzes_in_parallel_and_keeps_order(monkeypatch):

@@ -12,7 +12,7 @@ def private_data_paths(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_peer_read(monkeypatch):
-    """No test reads every rated Steam game (~36 min): the score's similar-games read fails at once unless a
+    """No test reads every rated Steam game (~4 min): the score's similar-games read fails at once unless a
     test fakes pipeline.read_peers."""
     from market_researcher import pipeline
 
