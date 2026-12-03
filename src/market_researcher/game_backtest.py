@@ -237,7 +237,7 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     http = HttpClient()
 
-    games = steam_search.games_by_tags(http, [])  # every rated game, ~36 min the first time
+    games = steam_search.games_by_tags(http, [])  # every rated game, ~4 min the first time
     if args.tags:
         ids = {name.casefold(): i for name, i in steam_store.tag_ids(http).items()}
         wanted = {ids[t.casefold()] for t in args.tags}

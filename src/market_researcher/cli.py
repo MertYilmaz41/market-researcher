@@ -346,7 +346,7 @@ def markets(
     top: int = typer.Option(30, min=1, help="Max rows to show"),
     no_cache: bool = NO_CACHE_OPT,
 ):
-    """Rank every Steam tag by its well-served games and market size (first run ~36 min, then cached a week)."""
+    """Rank every Steam tag by its well-served games and market size (first run ~4 min, then cached a week)."""
     lo, hi = _rating_range(rating)
     _print_notices(notices.for_filters(min_reviews, lo, hi, 0, 0))
     http = HttpClient(use_cache=not no_cache)

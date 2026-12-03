@@ -122,7 +122,7 @@ _http_lock = threading.Lock()
 
 
 # The score's similar-games index (pipeline.read_peers), shared by every run and lookup: one read of every rated
-# game (~36 min the first time, cached a week), started by the first thing that needs it and rebuilt from the
+# game (~4 min the first time, cached a week), started by the first thing that needs it and rebuilt from the
 # cache after config.TTL_PEERS. Runs are scored when they're shown once it's ready (_score_run).
 _peers: dict = {"index": None, "loading": False, "done": 0, "total": 0, "step_start": 0.0, "step_done": 0,
                 "error": None, "failed_at": 0.0}

@@ -92,6 +92,21 @@ def test_store_search_page(http):
     assert all(isinstance(g, Game) and g.name for g in games)
 
 
+def test_store_query(http):
+    """The first page of every rated game (the oldest appids)."""
+    class OnePage:
+        def get_json(self, *args, **kwargs):
+            data = http.get_json(*args, **kwargs)
+            assert data["response"]["metadata"]["total_matching_records"] > 100_000
+            data["response"]["metadata"]["total_matching_records"] = 1
+            return data
+
+    games = steam_search.rated_games(OnePage())
+    assert len(games) >= 300
+    assert any(g.name == "Portal" and g.reviews > 10_000 and g.price_cents and g.tag_ids and g.release_date
+               for g in games)
+
+
 def test_store_search_by_several_tags(http):
     """Several tags in one query: only games with all of them, and only games with a review score."""
     ids = steam_store.tag_ids(http)

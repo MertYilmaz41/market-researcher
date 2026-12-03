@@ -189,7 +189,7 @@ def for_tag_result(tag: str, min_reviews: int, lo: float, hi: float, max_games: 
             out.append(Notice(
                 level="info", title=_("Scores not measured yet"),
                 message=_("Analyzed {n} game(s). The score counts how often each game's similar games became hits, "
-                          "so it needs the list of every rated Steam game (~36 min the first time, then cached "
+                          "so it needs the list of every rated Steam game (~4 min the first time, then cached "
                           "for a week).", n=len(ranked)),
                 hint=_("The ranking fills in by itself once the list is read."),
             ))

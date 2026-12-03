@@ -141,6 +141,15 @@ So `track_record` skips games dated more than `TRACK_RELEASE_MARGIN` (3) months 
 
 Chosen by the user over one full search per tag (~9-10 h first time, estimated, not measured). Markets shows a note saying a tag counts its main-tag games.
 
+### Through the store query API (Dec 3 2026, #16)
+
+`IStoreQueryService/Query` gives 1,000 games per request: every rated game in 219 s instead of 36 min (73,994 games, 19 MB of cache). Against the store search's rows read 2 days earlier (73,523 games, 73,470 in both):
+
+- Reviews within 5%: 99.5%; % positive within 1.5 points: 99.1%; same release month: 99.1%; same first 3 tags: 96.8% (mostly "Early Access", which the API puts among fewer games' first tags; a second query for that tag matched the search worse).
+- Scores of 26,900 games with 100+ reviews: median difference 0.4 points, 96.4% within 5, Spearman +0.98 (+0.999 with the search's tags).
+- The search hides games with content descriptors 3 or 4 (adult-only sexual content, frequent nudity; 5,600 rated games). Counting them would move scores (Spearman +0.95), so they're dropped.
+- The default order changes between requests: 141,306 rows held 93,254 different games. `sort: 2` (by appid) gave each game once.
+
 ## English-only search counts vs all languages (Nov 2026)
 
 Random games with 30+ English reviews in the search, against Steam's all-language summary (`review_summary`), 2026-11-15:

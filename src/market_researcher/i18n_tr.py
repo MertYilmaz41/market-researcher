@@ -578,8 +578,8 @@ TR: dict[str, str] = {
         "({names} için -{points:.0f} ceza)",
     "25% hits or more = 100, minus points for risk flags. In a backtest over 12,000 games this predicted how new games in the niche did; demand and dissatisfaction added nothing, so they are shown but not counted.":
         "%25 veya daha fazla hit = 100; risk işaretleri puan düşürür. 12.000 oyunluk geriye dönük bir testte bu, nişteki yeni oyunların nasıl iş çıkaracağını öngördü; talep ve memnuniyetsizlik bir şey katmadı, bu yüzden gösterilir ama puana katılmaz.",
-    "Analyzed {n} game(s). The score counts how often each game's similar games became hits, so it needs the list of every rated Steam game (~36 min the first time, then cached for a week).":
-        "{n} oyun analiz edildi. Puan, her oyunun benzer oyunlarının ne sıklıkla hit olduğunu sayar; bu yüzden Steam'deki tüm puanlı oyunların listesi gerekir (ilk seferde ~36 dk, sonra bir hafta önbellekten).",
+    "Analyzed {n} game(s). The score counts how often each game's similar games became hits, so it needs the list of every rated Steam game (~4 min the first time, then cached for a week).":
+        "{n} oyun analiz edildi. Puan, her oyunun benzer oyunlarının ne sıklıkla hit olduğunu sayar; bu yüzden Steam'deki tüm puanlı oyunların listesi gerekir (ilk seferde ~4 dk, sonra bir hafta önbellekten).",
     "Couldn't read the similar games, so there are no scores":
         "Benzer oyunlar okunamadı, bu yüzden puan yok",
     "Every analyzed game scored 0: their similar games rarely became hits, or risk penalties were as big as the score.":
@@ -590,8 +590,8 @@ TR: dict[str, str] = {
         "Puana katılmayanlar:",
     "Not counted: demand {demand}, dissatisfaction {dissatisfaction} at {rating} positive, fixability {fixability}":
         "Puana katılmayanlar: talep {demand}, {rating} olumluda memnuniyetsizlik {dissatisfaction}, düzeltilebilirlik {fixability}",
-    "Not measured yet: it needs the list of every rated Steam game (~36 min the first time, then cached for a week).":
-        "Henüz ölçülmedi: Steam'deki tüm puanlı oyunların listesi gerekiyor (ilk seferde ~36 dk, sonra bir hafta önbellekten).",
+    "Not measured yet: it needs the list of every rated Steam game (~4 min the first time, then cached for a week).":
+        "Henüz ölçülmedi: Steam'deki tüm puanlı oyunların listesi gerekiyor (ilk seferde ~4 dk, sonra bir hafta önbellekten).",
     "Only {n} similar games (sharing 2 of its first 3 tags: {tags}) were released {first} to {last}; too few to tell.":
         "{first} ile {last} arasında yalnızca {n} benzer oyun (ilk 3 etiketinden 2'sini paylaşan: {tags}) çıktı; bir şey söylemek için çok az.",
     "Opportunity score: not measured":

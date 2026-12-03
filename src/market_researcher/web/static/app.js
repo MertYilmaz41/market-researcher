@@ -1273,7 +1273,7 @@ function marketsText() {
   $("#markets-key-under").textContent = t("Underserved ({range})", { range: range(result?.lo ?? 5, result?.hi ?? 70) });
   $("#markets-key-well").textContent = t("Well served ({pct}+)", { pct: well });
   if (!result) {
-    $("#markets-note").textContent = t("Rank every Steam tag by its games with demand that players rate poorly. Uses the Filters; the first build reads every rated game on Steam (~36 minutes), then a week from the cache.");
+    $("#markets-note").textContent = t("Rank every Steam tag by its games with demand that players rate poorly. Uses the Filters; the first build reads every rated game on Steam (~4 minutes), then a week from the cache.");
     return;
   }
   const notes = [t("{n} tags ranked by the earlier entrants' hit rate: of each tag's games released 2 to 4 years ago (store date), the share now at 500+ reviews and 80%+ positive. In a backtest it was the one measure that predicted how new games did. Tags with under 10 such games come last. Underserved = {range} positive (≥ {min} reviews).", {
@@ -1748,7 +1748,7 @@ function fillScoreTip(g) {
       ...e.penalties.map((p) => row("minus", t("{label} (risk)", { label: p.label }), `-${p.points}`, p.reason)),
       row("total", t("Score"), scoreText(e.score))),
     el("p", { class: `tip-note${e.score == null ? " warn" : ""}` }, e.pending
-      ? t("No score yet: the list of every rated Steam game is being read (about 36 minutes the first time).")
+      ? t("No score yet: the list of every rated Steam game is being read (about 4 minutes the first time).")
       : e.score == null ? t("No score: too few similar games to tell.")
       : t("In a backtest, this predicted how new games in the niche did; demand and dissatisfaction added nothing.")),
   );
@@ -1792,7 +1792,7 @@ function scoreAnchor(node, g) {
 // Change the wording here; every ⓘ and the glossary read it.
 function terms() {
   return {
-    peers: [t("Similar games' hits"), t("What the score counts: of the games sharing 2 of this game's first 3 Steam tags and released 4 to 2 years ago, how many now have 500+ reviews at 80%+ positive. In a backtest over 12,000 games it was the one thing about a game that predicted how new games in its niche did. Reading it needs the list of every rated Steam game: about 36 minutes the first time, then a week from the cache.")],
+    peers: [t("Similar games' hits"), t("What the score counts: of the games sharing 2 of this game's first 3 Steam tags and released 4 to 2 years ago, how many now have 500+ reviews at 80%+ positive. In a backtest over 12,000 games it was the one thing about a game that predicted how new games in its niche did. Reading it needs the list of every rated Steam game: about 4 minutes the first time, then a week from the cache.")],
     demand: [t("Demand"), t("How many people bought this game, judged by the number of reviews (log scale). Shown, but not counted in the score: once the similar games are known, it adds nothing.")],
     dissatisfaction: [t("Dissatisfaction"), t("How unhappy the players are: how far the game's % positive is below 70%. Shown, but not counted in the score: in the backtest, how unhappy or happy a game's players were said nothing about how new games did. The complaints still show what a new game should do better.")],
     fixability: [t("Fixability"), t("How many of the complaints a new game could avoid: bugs, controls, missing content, performance and the like. Complaints about price or the genre itself don't count. Shown, but not counted in the score: it is close to 100% for almost every game.")],
