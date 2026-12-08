@@ -52,7 +52,7 @@ const api = (url, opts = {}) => fetch(url, { ...opts, headers: { ...opts.headers
 // A search and a single-game analysis can run at the same time. keepPanel: the user analyzed a game
 // during the current search, so its results must not replace that game in the panel.
 const state = { games: [], selected: null, runId: null, result: null, shortlist: [], showAll: false,
-  searching: false, analyzing: false, keepPanel: false, searchMax: 0 };
+  searching: false, analyzing: false, keepPanel: false, searchMax: 0, wide: false };
 const SHOWN = 8; // rows of the ranking before "Show N more"
 
 // ---------- toasts: every message the user should see goes through here ----------
@@ -177,6 +177,7 @@ function openDrawer(focus = true) {
 }
 function closeDrawer() {
   const appid = state.selected;
+  state.wide = false;
   const focusInside = $("#drawer").contains(document.activeElement) || document.activeElement === document.body;
   $("#drawer").hidden = true;
   document.body.classList.remove("drawer-open");
@@ -190,9 +191,31 @@ function closeDrawer() {
   state.panelGame = null;
   map.select(null);
   highlightRow();
+  applyWide();
   syncRoute();
 }
 $("#drawer-close").addEventListener("click", closeDrawer);
+
+// Wide: the drawer covers the main area with a centered column. A game opened by AppID (not in the
+// ranking) always opens wide; a ranking game opens beside the ranking, and Expand widens it (state.wide,
+// until the drawer closes). Only on screens over 1000px; below that the drawer is a full-screen sheet anyway.
+function applyWide() {
+  const g = !$("#drawer").hidden && tableView === "games" ? state.panelGame : null;
+  const inRanking = !!g && state.games.some((x) => x.game.appid === g.game.appid);
+  const wide = !!g && (!inRanking || state.wide);
+  const was = document.body.classList.contains("drawer-wide");
+  document.body.classList.toggle("drawer-wide", wide);
+  const b = $("#drawer-expand");
+  b.hidden = !inRanking;
+  b.setAttribute("aria-pressed", String(wide));
+  b.title = wide ? t("Back to the side panel") : t("Expand");
+  b.setAttribute("aria-label", b.title);
+  if (was && !wide) map.setVisible(gamesMode === "map"); // the map was hidden with the ranking: fit it again
+}
+$("#drawer-expand").addEventListener("click", () => {
+  state.wide = !state.wide;
+  applyWide();
+});
 $("#sheet-back").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (e) => {
   // Esc first closes whatever is open on top (tag list, filters, score card, help)
@@ -621,6 +644,7 @@ $("#tag-form").addEventListener("submit", async (e) => {
   if (body.lo > body.hi) return rangeError(body);
   tagInput.blur();
   setTableView("games");
+  if (document.body.classList.contains("drawer-wide")) closeDrawer(); // it would cover the search's progress
   state.keepPanel = false;
   state.searchMax = body.max_games;
   setSearching(true);
@@ -1208,6 +1232,7 @@ function setTableView(view) {
   if (view === "markets") $("#markets-filter-slot").append(filters);
   else if (view === "games") $("#games-view .chip-row").prepend(filters);
   if (view === "shortlist") renderShortlist();
+  applyWide();
   syncRoute();
 }
 $("#table-view").addEventListener("click", (e) => {
@@ -1960,6 +1985,7 @@ function renderPanel(g, tab = 0, focus = true) {
         x.tabIndex = x === b ? 0 : -1;
       }
       body.setAttribute("aria-labelledby", b.id);
+      body.dataset.tab = buttons.indexOf(b);
       body.replaceChildren(...[render()].flat(2).filter(Boolean));
     });
     return b;
@@ -1982,6 +2008,7 @@ function renderPanel(g, tab = 0, focus = true) {
   $("#panel").scrollTop = 0;
   $("#sheet-pos").textContent = i >= 0 ? t("{i} of {n}", { i: i + 1, n: state.games.length }) : "";
   openDrawer(focus);
+  applyWide();
 }
 
 const goTab = (i) => document.querySelectorAll("#panel .tabs button")[i]?.click();
@@ -2008,7 +2035,7 @@ function overviewTab(g) {
       stat([t("Est. revenue"), info("revenue")], g.price ? money(g.box.gross_mid) : "F2P",
         g.price ? `${money(g.box.gross_low)} – ${money(g.box.gross_high)}` : "")),
     g.rating_source_text ? el("p", { class: "muted rating-src" }, t("Review numbers: {source}", { source: g.rating_source_text })) : null,
-    top.length ? el("section", {},
+    top.length ? el("section", { class: "complaints-sec" },
       el("h4", {}, t("What players complain about")),
       top.map((c) => cbar(c.label, c.share, top[0].share)),
       quote ? el("blockquote", { class: "quote" }, `“${quote}”`) : null)
@@ -2017,7 +2044,7 @@ function overviewTab(g) {
       el("span", { "aria-hidden": "true" }, "⚠"),
       el("div", {}, risks.map((p) => [el("b", {}, t("{label} · −{points} points", { label: p.label, points: p.points })), el("p", {}, p.reason)])))
       : null,
-    loved.length ? el("section", {}, el("h4", {}, t("What players love"), info("loved")), el("p", { class: "loved" }, loved.join(", ") + ".")) : null,
+    loved.length ? el("section", { class: "loved-sec" }, el("h4", {}, t("What players love"), info("loved")), el("p", { class: "loved" }, loved.join(", ") + ".")) : null,
     pricesSection(g.game.appid),
     tags.length ? el("div", { class: "chips" }, tags.map((tag) => markGameChip(el("button", {
       type: "button", class: "chip", "data-tag": tag, onclick: () => pickTag(tag, g.game.appid) }, tag)))) : null,
