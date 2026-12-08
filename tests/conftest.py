@@ -20,3 +20,11 @@ def no_peer_read(monkeypatch):
         raise RuntimeError("tests don't read every Steam game")
 
     monkeypatch.setattr(pipeline, "read_peers", offline)
+
+
+@pytest.fixture(autouse=True)
+def no_store_tags(monkeypatch):
+    """analyze_game asks Steam for the tags SteamSpy lacks; tests answer with none unless they fake it."""
+    from market_researcher.sources import steam_store
+
+    monkeypatch.setattr(steam_store, "store_tags", lambda http, appid: [])

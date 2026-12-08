@@ -401,7 +401,7 @@ def _print_analysis(a: Analysis) -> None:
     console.print(
         _("Reviews: {n} ({rating} positive)   Price: {price}   Owners (SteamSpy): {owners}",
           n=f"[bold]{num(game.reviews)}[/]", rating=percent(game.rating), price=fmt("${x:.2f}", x=game.base_price),
-          owners=game.owners)
+          owners=game.owners or "-")
     )
     console.print("[dim]" + _("Review numbers: {source}", source=rating_source_text(game)) + "[/]")
     if a.has_histogram:

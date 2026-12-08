@@ -13,8 +13,8 @@ from .http import HttpClient, RetryableStatus
 from .i18n import _
 from .mining import mine
 from .discover import filter_candidates
-from .models import Analysis, Game, GameSummary, HistPoint, OpportunitySummary, Review
-from .notices import Notice, friendly_error
+from .models import Analysis, AppDetails, Game, GameSummary, HistPoint, OpportunitySummary, Review
+from .notices import NoReviewNumbers, Notice, friendly_error
 from .sources import exchange, steam_search, steam_store, steamspy
 
 
@@ -80,12 +80,44 @@ def official_reviews(http: HttpClient, game: Game, hist: list[HistPoint]) -> Gam
         source, offtopic = "steam", with_offtopic - total
     elif total := hist_total:
         positive, source = sum(p.up for p in hist), "histogram"
-    else:
+    elif game.positive + game.negative:
+        return game
+    else:  # SteamSpy's 0/0 (not indexed yet) would read as 0% positive and no revenue
+        raise NoReviewNumbers(game.appid)
+    return game.model_copy(update={
+        "positive": positive, "negative": total - positive, "rating_source": source,
+        # SteamSpy's 0/0 for a game it hasn't indexed isn't a rating ("SteamSpy says 0%")
+        "steamspy_rating": game.rating if game.positive + game.negative else None, "offtopic_reviews": offtopic,
+    })
+
+
+def store_price(game: Game, details: AppDetails | None) -> Game:
+    """Steam's own US price instead of SteamSpy's. SteamSpy sends price null for games it hasn't indexed
+    yet (new releases: SHRED A BILLION, Lost Bitcoin, Unharvest, Dec 2026), which made paid games look
+    free (base_price 0: "F2P", no revenue). Keeps SteamSpy's without store data or a price on it."""
+    if details is None:
+        return game
+    if details.is_free:
+        return game.model_copy(update={"price_cents": 0, "initial_price_cents": 0, "discount": 0})
+    if not details.price_initial_cents:  # unreleased or not sold in the US: no price_overview
         return game
     return game.model_copy(update={
-        "positive": positive, "negative": total - positive,
-        "rating_source": source, "steamspy_rating": game.rating, "offtopic_reviews": offtopic,
+        "price_cents": details.price_final_cents,
+        "initial_price_cents": details.price_initial_cents,
+        "discount": details.discount_percent,
     })
+
+
+def with_store_tags(http: HttpClient, game: Game) -> Game:
+    """Steam's store tags when SteamSpy has none (it sends [] for games it hasn't indexed, so the niche and
+    hard-tech checks passed without looking). A failed request keeps the game without tags."""
+    if game.tags:
+        return game
+    try:
+        tags = steam_store.store_tags(http, game.appid)
+    except (RuntimeError, httpx.HTTPError, RetryableStatus):
+        return game
+    return game.model_copy(update={"tags": dict.fromkeys(tags, 0)})
 
 
 # progress(stage, done, total) while one game is analyzed: "details" (store data, histogram, review
@@ -99,9 +131,13 @@ def analyze_game(http: HttpClient, appid: int, review_limit: int = 300,
     say = progress or (lambda stage, done, total: None)
     say("details", 0, 0)
     game = steamspy.game_details(http, appid)
-    if game is None:
-        return None
     details = steam_store.app_details(http, appid)
+    if game is None:  # SteamSpy doesn't know the game yet (name null); Steam's numbers fill it in below
+        if details is None:
+            return None
+        game = Game(appid=appid, name=details.name, positive=0, negative=0)
+    game = store_price(game, details)
+    game = with_store_tags(http, game)
     hist = steam_store.review_histogram(http, appid)
     game = official_reviews(http, game, hist)
 
