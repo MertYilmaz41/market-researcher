@@ -101,7 +101,7 @@ class Job:
     step_done: int = 0
     step: int = 0  # counts the steps (listing, checking, analyzing...), so a bar that starts over isn't read as a restart
     # Each game of a tag search as it goes (pipeline.run_tag's on_game), for the live list in the UI:
-    # appid -> {name, stage, done, total, score, rating, reviews, moved (when its progress last changed)}.
+    # appid -> {name, stage, done, total, score, rating, reviews, revenue, moved (when its progress last changed)}.
     games: dict = field(default_factory=dict)
     slow: bool = False  # a review page has taken SLOW_REVIEW_SECONDS: warned once in the status
     result: pipeline.TagResult | pipeline.MarketsResult | None = None
@@ -193,9 +193,10 @@ def _run(job_id: str) -> None:
             if stage == "store":  # the game checked before this one either started or wasn't a game
                 for k in [k for k, v in job.games.items() if v["stage"] == "store"]:
                     del job.games[k]
-            g = job.games.setdefault(appid, {"name": name, "score": None, "rating": None, "reviews": None})
+            g = job.games.setdefault(appid, {"name": name, "score": None, "rating": None, "reviews": None, "revenue": None})
             if stage == "done" and a is not None:
-                g.update(score=a.opportunity.score, rating=a.game.rating, reviews=a.game.reviews)
+                g.update(score=a.opportunity.score, rating=a.game.rating, reviews=a.game.reviews,
+                         revenue=boxmethod.estimate(a.game.reviews, a.game.base_price).gross_mid)  # 0: free to play
             elif stage == "done":
                 stage = "failed"
             g.update(stage=stage, done=done, total=total, moved=_now())
@@ -332,7 +333,7 @@ def _status(job_id: str, job: Job, result_json) -> dict:
                "error": job.error}
         if job.kind == "tag" and running:
             now = _now()
-            out["games"] = [{"appid": k, **{f: v[f] for f in ("name", "stage", "done", "total", "score", "rating", "reviews")}}
+            out["games"] = [{"appid": k, **{f: v[f] for f in ("name", "stage", "done", "total", "score", "rating", "reviews", "revenue")}}
                             for k, v in job.games.items()]
             stuck = any(v["stage"] == "reviews" and now - v["moved"] >= SLOW_REVIEW_SECONDS for v in job.games.values())
             if stuck and not job.slow:
