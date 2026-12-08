@@ -438,6 +438,18 @@ def test_ui_cache_settings(base_url, browser, monkeypatch):
     assert page.errors == []
 
 
+@pytest.mark.parametrize("width", [1340, 1100, 1001])
+def test_ui_cache_popover_stays_on_screen(base_url, browser, width):
+    """#24: when the top bar wraps, the cache button (alone or with others) must open its popover on screen.
+    CI's Linux fonts wrapped it at 1400px; these widths wrap it here too."""
+    page = _open(browser, base_url, width=width)
+    page.click("#settings-toggle")
+    box = page.locator("#settings").bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= width
+    page.click("#cache-prune")  # reachable
+    assert page.errors == []
+
+
 def test_ui_logo_goes_home(base_url, browser):
     page = _open(browser, base_url)
     _search(page)

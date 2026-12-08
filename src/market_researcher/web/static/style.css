@@ -273,7 +273,8 @@ li[aria-selected="true"] .check { background: var(--accent); border-color: var(-
 .help-note { color: var(--muted); }
 .topbar-seg { flex: none; }
 .topbar-seg button { display: inline-grid; place-items: center; min-width: 36px; padding: 0 10px; }
-.settings-wrap { position: relative; flex: none; }
+/* margin-left: auto keeps it at the right end of its row when the bar wraps, so its popover opens on screen (#24) */
+.settings-wrap { position: relative; flex: none; margin-left: auto; }
 .settings-btn {
   position: relative; display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0;
   border-radius: 9px; border: 1px solid var(--line-soft); background: var(--card); color: var(--text-3);
