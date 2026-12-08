@@ -198,7 +198,7 @@ circle.logo-fg { fill: var(--logo-fg); }
 .topbar-gap { flex: 1 1 0; }
 
 .searchbox {
-  position: relative; flex: 1 1 360px; max-width: 560px;
+  position: relative; flex: 1 1 280px; max-width: 560px;
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px 4px 0;
   border-radius: var(--radius); border: 1px solid var(--line-2); background: var(--card);
 }
@@ -262,13 +262,15 @@ li[aria-selected="true"] .check { background: var(--accent); border-color: var(-
 .run-group { margin-top: 6px; border-top: 1px solid var(--line); font-size: var(--fs-xs); }
 .run-empty:hover { background: none !important; }
 
-/* top bar: How it works, language and theme */
+/* top bar: How it works, Terms, language and theme */
 .help-btn {
   display: inline-flex; align-items: center; gap: 8px; flex: none; height: 38px; padding: 0 14px;
   border-radius: 999px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
   font-size: 14px; font-weight: 600; white-space: nowrap;
 }
 .help-btn:hover { filter: brightness(1.08); }
+.help-btn.secondary { background: transparent; color: var(--accent-ink); }
+.help-note { color: var(--muted); }
 .topbar-seg { flex: none; }
 .topbar-seg button { display: inline-grid; place-items: center; min-width: 36px; padding: 0 10px; }
 .settings-wrap { position: relative; flex: none; }

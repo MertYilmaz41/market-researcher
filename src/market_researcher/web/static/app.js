@@ -1361,10 +1361,12 @@ function searchTag(tag) {
   $("#tag-form").requestSubmit();
 }
 
-// ---------- "How it works": a help dialog (static text in index.html) ----------
-const help = $("#help");
-$("#help-toggle").addEventListener("click", () => help.showModal());
-help.addEventListener("click", (e) => { if (e.target === help) help.close(); }); // a click on the backdrop
+// ---------- "How it works" and "Terms": dialogs (static text in index.html, terms from renderGlossary) ----------
+for (const [toggle, dialog] of [["#help-toggle", "#help"], ["#terms-toggle", "#glossary"]]) {
+  const d = $(dialog);
+  $(toggle).addEventListener("click", () => d.showModal());
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); }); // a click on the backdrop
+}
 
 // From a tag chip in the panel or a Markets row: add the tag to the search box or take it out; Search
 // runs it. The first click from another place (another game's panel, Markets, or after a search) clears
@@ -1881,7 +1883,7 @@ document.addEventListener("focusout", (e) => e.target.matches?.(".info[data-term
 document.addEventListener("keydown", (e) => e.key === "Escape" && hideTerm());
 document.addEventListener("scroll", hideTerm, true);
 
-// The glossary in How it works: the same texts as the ⓘ buttons, then every risk.
+// The Terms dialog: the same texts as the ⓘ buttons, then every risk.
 function renderGlossary() {
   const entry = ([title, text]) => [el("dt", {}, title), el("dd", {}, text)];
   $("#help-terms").replaceChildren(...Object.values(terms()).flatMap(entry));

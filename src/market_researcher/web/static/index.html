@@ -56,6 +56,10 @@
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M6.2 6.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1v.4M8 11.4v.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
       <span data-i18n>How it works</span>
     </button>
+    <button type="button" id="terms-toggle" class="help-btn secondary" aria-label="Terms" title="Terms" data-i18n-attr="aria-label,title">
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5h7.5a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 11.5a2 2 0 0 1 2-2h7.5M6 5.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span data-i18n>Terms</span>
+    </button>
     <div id="lang" class="seg topbar-seg" role="group" aria-label="Language" data-i18n-attr="aria-label">
       <button type="button" data-lang="en" aria-pressed="true" aria-label="English" title="English">EN</button>
       <button type="button" data-lang="tr" aria-pressed="false" aria-label="Türkçe" title="Türkçe">TR</button>
@@ -98,39 +102,44 @@
     </form>
     <div class="help-body">
       <section>
-        <h3 data-i18n>The method</h3>
-        <p data-i18n>Look for games that many people bought (many reviews) but rate poorly. Their players want this kind of game, and the game lets them down. A better game for the same players is the opportunity.</p>
+        <h3 data-i18n>1. Search</h3>
+        <p data-i18n>Click the search box at the top, tick one or more Steam tags and press Search. To open a single game, paste its AppID or store link into the box.</p>
       </section>
       <section>
-        <h3 data-i18n>Searching</h3>
-        <p data-i18n>Click the search box at the top and tick one or more Steam tags (games must have all of them), then press Search. To look at a single game, paste its AppID or store link into the same box. Your past searches are listed when the box is empty.</p>
+        <h3 data-i18n>2. Read the ranking</h3>
+        <p data-i18n>Games are ranked by score: the higher it is, the more often similar games became hits. Click a game to open its details.</p>
       </section>
       <section>
-        <h3 data-i18n>Filters</h3>
-        <p data-i18n>The filter button under the title shows the current filters; click it to change them. Minimum reviews sets how proven the demand must be. The % positive range picks unhappy audiences (5-70% by default). Games to analyze and reviews read per game trade speed for detail. Presets fill in the fields.</p>
+        <h3 data-i18n>3. Read the complaints</h3>
+        <p data-i18n>A game's Complaints tab shows what its players dislike, with quotes: what a new game should do better.</p>
       </section>
       <section>
-        <h3 data-i18n>The score</h3>
-        <p data-i18n>0 to 100: how often the game's similar games became hits. Similar games share 2 of its first 3 Steam tags; counted are those released 4 to 2 years ago, and a hit has 500+ reviews at 80%+ positive. 25% hits or more scores 100. Risks such as an abandoned or fading game subtract points. In a backtest over 12,000 games, games whose similar games had often become hits were followed by new hits in the same niche (13.6% vs 5.6% for the lowest fifth); how many reviews a game had, or how unhappy its players were, added nothing, so those are shown but not counted. The score needs the list of every rated Steam game: about 4 minutes the first time, read in the background, then a week from the cache. Hover over any score to see how it was reached.</p>
+        <h3 data-i18n>4. Change the filters</h3>
+        <p data-i18n>The filter button under the title sets how many reviews a game needs and which % positive range counts as unhappy.</p>
       </section>
       <section>
-        <h3 data-i18n>The map</h3>
-        <p data-i18n>Further right means more demand, higher up means unhappier players, a bigger bubble means more estimated revenue, and the color is the score (how often similar games became hits).</p>
+        <h3 data-i18n>5. Compare markets</h3>
+        <p data-i18n>The Markets view ranks every Steam tag by how often its earlier games became hits. Click a tag to search it.</p>
       </section>
       <section>
-        <h3 data-i18n>Markets and the unmet share</h3>
-        <p data-i18n>The Markets view and the sentences under a search's title describe a whole tag. In a backtest of 357 tags (2019-2022, 72,000 games), new games did better where the tag's games of 2-4 years before had more often become hits: the track record measured after each search, which also ranks the Markets view. Well-served games and market size did not predict it. The unmet share shows that players keep buying though few games please them; it was not shown to predict success (new games there reached 500 reviews more often, 18% vs 12%, but not 500 reviews at 80%+ positive, 11% vs 10%).</p>
+        <h3 data-i18n>6. Keep what you like</h3>
+        <p data-i18n>Star a game to keep it on the Shortlist with a note. Past searches are listed when the search box is empty.</p>
       </section>
       <section>
-        <h3 data-i18n>Complaints</h3>
-        <p data-i18n>Complaints are found with keywords in the negative reviews. Checked against hand-labeled reviews, about 80% of the complaints it finds are right and it catches about 64% of them, so read the quotes as well.</p>
+        <h3 data-i18n>AI summary (optional)</h3>
+        <p data-i18n>If Ollama runs on your computer, the AI summary button writes a short summary of the results. Nothing leaves your computer.</p>
       </section>
+      <p class="help-note" data-i18n>Not sure what a word means? Click Terms at the top, or hover over an ⓘ.</p>
+    </div>
+  </dialog>
+
+  <dialog id="glossary" class="help" aria-labelledby="glossary-title">
+    <form method="dialog" class="help-head">
+      <h2 id="glossary-title" data-i18n>Terms</h2>
+      <button class="ghost" aria-label="Close" data-i18n-attr="aria-label">×</button>
+    </form>
+    <div class="help-body">
       <section>
-        <h3 data-i18n>Local AI summaries</h3>
-        <p data-i18n>If Ollama runs on your computer, the AI summary button under the title lets a local model read the results: what players love, the complaints the games share and what to build. A game's Summary tab does the same for one game. Nothing leaves your computer. It takes from 20 seconds to about a minute and a half.</p>
-      </section>
-      <section>
-        <h3 data-i18n>Terms</h3>
         <p data-i18n>What the words on the page mean here. The same explanations appear when you hover or tap an ⓘ.</p>
         <dl id="help-terms" class="terms"></dl>
       </section>
@@ -138,10 +147,6 @@
         <h3 data-i18n>Risks</h3>
         <p data-i18n>Each risk a game can get. Most take points off the score; a game's History tab lists every check and how the game came out of it.</p>
         <dl id="help-risks" class="terms"></dl>
-      </section>
-      <section>
-        <h3 data-i18n>Shortlist and past runs</h3>
-        <p data-i18n>Star a game to keep it on the Shortlist with a note, and download the list as CSV. Every finished search is saved and listed under Past searches in the search box; running the same search again shows how the scores changed.</p>
       </section>
     </div>
   </dialog>

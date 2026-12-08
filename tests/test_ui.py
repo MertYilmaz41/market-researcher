@@ -634,12 +634,17 @@ def test_ui_address_bar(base_url, browser):
 def test_ui_help_dialog(base_url, browser):
     page = _open(browser, base_url)
     page.click("#help-toggle")
-    assert page.is_visible("#help") and page.locator("#help section").count() == 11
-    assert "80%" in page.inner_text("#help") and "not shown to predict success" in page.inner_text("#help")
+    assert page.is_visible("#help") and page.locator("#help section").count() == 7
+    assert "Shortlist" in page.inner_text("#help") and page.locator("#help dl").count() == 0
+    page.keyboard.press("Escape")
+    assert page.is_hidden("#help")
+    # The terms have their own button and dialog.
+    page.click("#terms-toggle")
+    assert page.is_visible("#glossary")
     glossary = page.inner_text("#help-terms")
     assert "Fixability" in glossary and "Unmet share" in glossary and "Fading demand" in page.inner_text("#help-risks")
     page.keyboard.press("Escape")
-    assert page.is_hidden("#help")
+    assert page.is_hidden("#glossary")
 
     # An info button explains its term on hover.
     page.hover('#ranking th .info[data-term="revenue"]')
@@ -661,10 +666,14 @@ def test_ui_help_dialog(base_url, browser):
 
     _setting(page, '#lang button[data-lang="tr"]')
     page.click("#help-toggle")
-    assert page.text_content("#help-title") == "Nasıl çalışır?" and "Skor" in page.inner_text("#help")
-    assert "Karşılanmama oranı" in page.inner_text("#help-terms")
+    assert page.text_content("#help-title") == "Nasıl çalışır?" and "Arayın" in page.inner_text("#help")
     page.click("#help .help-head button")
     assert page.is_hidden("#help")
+    page.click("#terms-toggle")
+    assert page.text_content("#glossary-title") == "Terimler"
+    assert "Karşılanmama oranı" in page.inner_text("#help-terms")
+    page.click("#glossary .help-head button")
+    assert page.is_hidden("#glossary")
     assert page.errors == []
 
 
