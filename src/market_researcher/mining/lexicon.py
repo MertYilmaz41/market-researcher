@@ -28,6 +28,18 @@ VEHICLES = (r"(?:cars?|trucks?|lorr(?:y|ies)|bus(?:es)?|vans?|vehicles?|(?:air)?
 CRASH = (r"crash(?:es|ed|ing)?(?! into| (?:site|land\w*)\b)"
          r"(?! (?:(?:my|the|a|an|all|your|his|her|their|our|its|another|other|every|this|that) (?:\w+ )?)?" + VEHICLES + r"\b)")
 CRASH_SUBJECT = r"\b" + VEHICLES + r"(?:\W+(?!game\b|it\b|pc\b|computer\b|steam\b|everything\b)\w+){0,2}\W+$"
+# An abandoned place in the game world is not an abandoned game: "a spooky, but seemingly abandoned, ruin"
+# (Ruinarch), "its abandoned school setting". "abandoned" followed by a place (at most one other word between,
+# not "the", "it" etc.) doesn't count. Not "ship": "the devs have abandoned ship". In 4,046 cached negative
+# reviews (Dec 2026) it drops 5 of 400 "abandon" matches, all places in the game (a village, buildings,
+# structures, train tracks, a ruin); in the fixtures, only the school.
+PLACES = (r"(?:ruins?|schools?|houses?|homes?|buildings?|structures?|cit(?:y|ies)|towns?|villages?|mines?|factor(?:y|ies)"
+          r"|castles?|mansions?|hospitals?|asylums?|stations?|facilit(?:y|ies)|planets?|islands?|colon(?:y|ies)"
+          r"|settlements?|warehouses?|church(?:es)?|temples?|bunkers?|labs?|laborator(?:y|ies)|prisons?|hotels?|farms?"
+          r"|cabins?|places?|locations?|tunnels?|caves?|malls?|camps?|outposts?|forts?|fortress(?:es)?"
+          r"|spaceships?|areas?|zones?|lands?|world|streets?|roads?|railways?|tracks?|bases?)")
+ABANDONED = (r"abb?andon(?!ed[\s,]+(?:(?!(?:the|this|that|it|its|their|our|my|your|his|her|a|an|by|and|or|to|in"
+             r"|after|before|for|game|games|development|project|support)\b)[a-z'-]+[\s,]+)?" + PLACES + r"\b)\w*")
 
 
 CATEGORIES: tuple[Category, ...] = (
@@ -99,7 +111,7 @@ CATEGORIES: tuple[Category, ...] = (
     Category(
         "abandoned", "Abandoned by developers / no updates",
         "Ship complete, then keep updating and talking to players", True, False,
-        (r"abb?andon\w*", r"no (?:more )?(?:\w+ ){0,2}updates?", r"not (?:being |having been |been )?updat(?:ed|ing)",
+        (ABANDONED, r"no (?:more )?(?:\w+ ){0,2}updates?", r"not (?:being |having been |been )?updat(?:ed|ing)",
          r"remov(?:e|ed|ing) (?:\w+ ){0,2}(?:multiplayer|co-?op|online)", r"(?:took|taken) (?:\w+ )?(?:multiplayer|co-?op|online) out",
          r"(?:multiplayer|co-?op|online) (?:\w+ )?(?:removed|discontinued)", r"(?:no|not) (?:\w+ )?(?:mul\w*player|co-?op) anymore", r"(?:multiplayer|co-?op) (?:\w+ ){0,4}gone",
          r"nothing like (?:the |what )?(?:\w+ )?(?:trailer|advertised|promised|shown)", r"bait (?:and|&|n) switch", r"not (?:an?|really an?|even an?) mmo",

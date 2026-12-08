@@ -79,6 +79,23 @@ def test_fixed_bugs_are_not_a_complaint(text, counted):
     assert ("bugs" in _hits(clean(text))) is counted
 
 
+@pytest.mark.parametrize("text, counted", [
+    ("you're headquartered out of a spooky, but seemingly abandoned, ruin", False),
+    ("the variety of ideas packed into its abandoned school setting", False),
+    ("can't disassemble abandoned structures or place your soldier inside", False),
+    ("old buildings and abandoned train tracks", False),
+    ("this game has been abandoned", True),
+    ("abandoned by the devs", True),
+    ("they abandoned the base game for a sequel", True),
+    ("the devs have abandoned ship", True),
+    ("an abandoned buggy and unfinished mess", True),
+    ("it's abandonware", True),
+])
+def test_abandoned_places_are_not_an_abandoned_game(text, counted):
+    """#23: a place left empty in the game world isn't a game its developers left."""
+    assert ("abandoned" in _hits(clean(text))) is counted
+
+
 def test_negation_does_not_hide_content_complaint():
     # "not enough content" IS a complaint even though it contains "not"
     assert codes(mine([rev("There is not enough content here.")], []))["content"] == 1
