@@ -740,6 +740,45 @@ def test_ui_phone_sheet(base_url, browser):
     assert page.errors == []
 
 
+def test_ui_wide_game_view(base_url, browser):
+    page = _open(browser, base_url)
+    wide = lambda: page.evaluate("document.body.classList.contains('drawer-wide')")  # noqa: E731
+    # A ranking game opens beside the ranking; Expand covers the ranking with the same panel.
+    _search(page)
+    page.wait_for_selector("#drawer:not([hidden])")
+    assert not wide() and page.is_visible("#ranking") and page.is_visible("#drawer-expand")
+    page.click("#drawer-expand")
+    assert wide() and page.is_hidden("#ranking")
+    assert page.get_attribute("#drawer-expand", "aria-pressed") == "true"
+    first = page.text_content("#panel h3")
+    page.keyboard.press("j")  # stepping keeps it wide
+    page.wait_for_function(f"document.querySelector('#panel h3').textContent !== {first!r}")
+    assert wide()
+    page.click("#drawer-expand")
+    assert not wide() and page.is_visible("#ranking")
+    page.click("#drawer-expand")
+    page.click("#drawer-close")  # closing ends it: the next game opens beside the ranking again
+    assert not wide() and page.is_visible("#ranking")
+    page.click("#ranking tbody tr")
+    assert not wide()
+    # A game opened by AppID (not in the ranking) always opens wide, without Expand.
+    page.fill("#tag", "4242")
+    page.click("#tag-list li.open-game")
+    page.wait_for_function("document.querySelector('#panel h3')?.textContent === 'Lone Game'")
+    assert wide() and page.is_hidden("#drawer-expand") and page.is_hidden("#ranking")
+    page.click('#table-view button[data-view="shortlist"]')  # another view shows that view
+    assert not wide() and page.is_visible("#shortlist-view")
+    page.click('#table-view button[data-view="games"]')
+    assert wide()
+    page.keyboard.press("Escape")
+    assert not wide() and page.is_hidden("#drawer") and page.is_visible("#ranking")
+    # On a narrow screen the drawer is a full-screen sheet: no Expand.
+    page.set_viewport_size({"width": 900, "height": 900})
+    page.click("#ranking tbody tr")
+    assert page.is_hidden("#drawer-expand")
+    assert page.errors == []
+
+
 def test_ui_star_a_game_analyzed_by_appid(base_url, browser):
     page = _open(browser, base_url)
     page.fill("#tag", "https://store.steampowered.com/app/4242/Lone_Game/")

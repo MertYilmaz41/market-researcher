@@ -385,6 +385,8 @@ const TR = {
   "yesterday": "dün",
   "{n} days ago": "{n} gün önce",
   "Each risk a game can get. Most take points off the score; a game's History tab lists every check and how the game came out of it.": "Bir oyunun alabileceği riskler. Çoğu puandan düşer; oyunun Geçmiş sekmesi her kontrolü ve oyunun sonucunu listeler.",
+  "Expand": "Genişlet",
+  "Back to the side panel": "Yan panele dön",
   "1. Search": "1. Arayın",
   "Click the search box at the top, tick one or more Steam tags and press Search. To open a single game, paste its AppID or store link into the box.": "Üstteki arama kutusuna tıklayın, bir ya da daha fazla Steam etiketi işaretleyip Ara'ya basın. Tek bir oyunu açmak için AppID'sini ya da mağaza linkini kutuya yapıştırın.",
   "2. Read the ranking": "2. Sıralamaya bakın",
