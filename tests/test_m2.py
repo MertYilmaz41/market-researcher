@@ -360,3 +360,96 @@ def test_steady_or_thin_recent_rating_is_not_flagged():
     assert risk.check_recovered(_rated((77, 23), (77, 23)), NOW) == []  # always liked: nothing to recover from
     # reaching 70%+ lately is enough even when the all-time rating is close
     assert risk.check_recovered(_rated((60, 40), (6, 2)), NOW)[0].code == "recovered"
+
+
+def test_store_price_fills_steamspy_null_price():
+    # SteamSpy sends price null for games it hasn't indexed yet (SHRED A BILLION, Dec 2026): not F2P
+    from market_researcher import pipeline
+    g = parse_game({"appid": 5472080, "name": "SHRED A BILLION", "price": None, "initialprice": None})
+    assert g.base_price == 0
+    d = AppDetails(appid=5472080, type="game", name="SHRED A BILLION",
+                   price_initial_cents=699, price_final_cents=559, discount_percent=20)
+    g = pipeline.store_price(g, d)
+    assert (g.base_price, g.price_cents, g.discount) == (6.99, 559, 20)
+
+
+def test_store_price_keeps_steamspy_without_store_price():
+    from market_researcher import pipeline
+    g = parse_game({"appid": 1, "name": "X", "price": "999", "initialprice": "999"})
+    assert pipeline.store_price(g, None).base_price == 9.99
+    assert pipeline.store_price(g, AppDetails(appid=1, type="game", name="X")).base_price == 9.99
+    free = AppDetails(appid=1, type="game", name="X", is_free=True)
+    assert pipeline.store_price(g, free).base_price == 0
+
+
+def test_store_tags_fill_steamspy_empty_tags(monkeypatch):
+    # SteamSpy sends tags [] for games it hasn't indexed: a new VR game skipped the niche check
+    from market_researcher import pipeline
+
+    monkeypatch.setattr(steam_store, "store_tags", lambda http, appid: ["VR", "Simulation"])
+    g = pipeline.with_store_tags(None, parse_game({"appid": 1, "name": "X", "tags": []}))
+    assert list(g.tags) == ["VR", "Simulation"]
+    assert [f.code for f in risk.assess(g, None, [])] .count("niche") == 1
+    kept = parse_game({"appid": 1, "name": "X", "tags": {"Indie": 50}})
+    assert list(pipeline.with_store_tags(None, kept).tags) == ["Indie"]
+
+
+def test_store_tags_failure_keeps_game(monkeypatch):
+    from market_researcher import pipeline
+
+    def down(http, appid):
+        raise RuntimeError("redirected")
+
+    monkeypatch.setattr(steam_store, "store_tags", down)
+    assert pipeline.with_store_tags(None, parse_game({"appid": 1, "name": "X"})).tags == {}
+
+
+def test_parse_item_tag_ids():
+    data = {"response": {"store_items": [{"appid": 5, "tagids": [21, 599, 1664]}]}}
+    assert steam_store.parse_item_tag_ids(data) == [21, 599, 1664]
+    assert steam_store.parse_item_tag_ids({"response": {}}) == []
+
+
+def test_unindexed_steamspy_rating_and_owners_not_shown(monkeypatch):
+    # SHRED A BILLION (Dec 2026): SteamSpy positive 0, negative 0, owners "0 .. 20,000"
+    from market_researcher import pipeline
+    from market_researcher.report import rating_source_text
+
+    g = parse_game({"appid": 5472080, "name": "SHRED A BILLION", "positive": 0, "negative": 0,
+                    "owners": "0 .. 20,000"})
+    assert g.owners == ""
+    monkeypatch.setattr(steam_store, "review_summary", lambda http, appid: (2700, 2827, 2827))
+    g = pipeline.official_reviews(None, g, [])
+    assert g.steamspy_rating is None and "SteamSpy" not in rating_source_text(g)
+    assert parse_game({"appid": 1, "name": "X", "positive": 5, "negative": 5,
+                       "owners": "0 .. 20,000"}).owners == "0 .. 20,000"
+
+
+def test_no_review_numbers_anywhere_is_an_error(monkeypatch):
+    from market_researcher import pipeline
+    from market_researcher.notices import NoReviewNumbers, friendly_error
+
+    def down(http, appid):
+        raise RuntimeError("redirected")
+
+    monkeypatch.setattr(steam_store, "review_summary", down)
+    with pytest.raises(NoReviewNumbers) as e:
+        pipeline.official_reviews(None, _game(positive=0, negative=0), [])
+    assert friendly_error(e.value).title == "No review numbers"
+    assert pipeline.official_reviews(None, _game(), []).reviews == 1000  # SteamSpy's, as before
+
+
+def test_game_steamspy_doesnt_know_comes_from_steam(monkeypatch):
+    # SteamSpy answers name null for a game it has never seen; the game was dropped without a word
+    from market_researcher import pipeline
+
+    monkeypatch.setattr(pipeline.steamspy, "game_details", lambda http, appid: None)
+    monkeypatch.setattr(steam_store, "app_details", lambda http, appid: AppDetails(
+        appid=appid, type="game", name="Unharvest", price_initial_cents=699, price_final_cents=559))
+    monkeypatch.setattr(steam_store, "review_histogram", lambda http, appid: [])
+    monkeypatch.setattr(steam_store, "review_summary", lambda http, appid: (15, 19, 19))
+    monkeypatch.setattr(pipeline, "review_sample", lambda *a, **kw: [])
+    a = pipeline.analyze_game(None, 5138990)
+    assert (a.game.name, a.game.reviews, a.game.base_price) == ("Unharvest", 19, 6.99)
+    monkeypatch.setattr(steam_store, "app_details", lambda http, appid: None)
+    assert pipeline.analyze_game(None, 5138990) is None

@@ -203,3 +203,22 @@ def tag_names(http: HttpClient) -> list[str]:
 
 def tag_ids(http: HttpClient) -> dict[str, int]:
     return parse_tag_ids(_tag_catalog(http))
+
+
+ITEMS_API = "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/"  # no key needed
+
+
+def parse_item_tag_ids(data: dict) -> list[int]:
+    """The tag ids of the first store item, most voted first (the store query's StoreItem shape)."""
+    items = ((data or {}).get("response") or {}).get("store_items") or []
+    return list(items[0].get("tagids") or []) if items else []
+
+
+def store_tags(http: HttpClient, appid: int) -> list[str]:
+    """The game's store tags by Steam's names, most voted first. For games SteamSpy hasn't indexed (it sends
+    tags [] for them, so the niche and hard-tech checks would pass without looking)."""
+    query = {"ids": [{"appid": appid}], "context": {"language": "english", "country_code": "US"},
+             "data_request": {"include_tag_count": 20}}
+    data = http.get_json(ITEMS_API, {"input_json": json.dumps(query)}, ttl=config.TTL_STORE_DETAILS)
+    names = {i: n for n, i in tag_ids(http).items()}
+    return [names[t] for t in parse_item_tag_ids(data) if t in names]

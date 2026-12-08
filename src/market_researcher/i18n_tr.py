@@ -119,6 +119,9 @@ TR: dict[str, str] = {
         "Oyun ücretsiz, bu yüzden Box Method gelir tahmini uygulanmaz.",
     "Complaints couldn't be mined.": "Şikayetler çıkarılamadı.",
     "Try again later.": "Daha sonra tekrar deneyin.",
+    "No review numbers": "İnceleme sayıları yok",
+    "Steam didn't send this game's review numbers, and SteamSpy has none yet.":
+        "Steam bu oyunun inceleme sayılarını göndermedi, SteamSpy'da da henüz yok.",
     "No negative reviews to mine": "İncelenecek olumsuz inceleme yok",
     "There are no English negative reviews, so there are no complaints to learn from.":
         "İngilizce olumsuz inceleme yok, bu yüzden öğrenilecek şikayet de yok.",

@@ -17,6 +17,7 @@ from market_researcher.cache import Cache
 from market_researcher.http import HttpClient
 from market_researcher.models import Game
 from market_researcher.sources import exchange, steam_search, steam_store, steamspy
+from market_researcher.sources.steam_store import store_tags  # the real one: conftest fakes it for other tests
 
 pytestmark = pytest.mark.skipif(os.environ.get("MR_LIVE") != "1", reason="live network checks: set MR_LIVE=1")
 
@@ -72,6 +73,11 @@ def test_review_summary(http):
     assert summary is not None
     positive, total, with_offtopic = summary
     assert total > 100_000 and 0.9 < positive / total <= 1 and with_offtopic >= total
+
+
+def test_store_tags(http):
+    tags = store_tags(http, STARDEW)
+    assert len(tags) >= 10 and "Farming Sim" in tags[:5]
 
 
 def test_tag_catalog(http):

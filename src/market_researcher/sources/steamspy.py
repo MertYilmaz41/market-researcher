@@ -16,6 +16,9 @@ def _int(v) -> int:
 
 def parse_game(row: dict) -> Game:
     tags = row.get("tags")
+    # No reviews means SteamSpy hasn't indexed the game (every game we analyze has 10+): its owners are then
+    # "0 .. 20,000", its lowest bucket, not a measurement.
+    indexed = _int(row.get("positive")) + _int(row.get("negative")) > 0
     return Game(
         appid=_int(row.get("appid")),
         name=row.get("name") or "?",
@@ -26,7 +29,7 @@ def parse_game(row: dict) -> Game:
         price_cents=_int(row.get("price")),
         initial_price_cents=_int(row.get("initialprice")),
         discount=_int(row.get("discount")),
-        owners=row.get("owners") or "",
+        owners=(row.get("owners") or "") if indexed else "",
         ccu=_int(row.get("ccu")),
         tags=tags if isinstance(tags, dict) else {},  # SteamSpy sends [] when there are none
     )

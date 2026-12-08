@@ -289,7 +289,16 @@ def _host(exc: BaseException) -> str:
         return m.group(1) if m else _("the data service")
 
 
+class NoReviewNumbers(Exception):
+    """Neither Steam (review summary, histogram) nor SteamSpy had the game's review numbers: ranking it with
+    0 reviews would show 0% positive and no revenue."""
+
+
 def friendly_error(exc: BaseException) -> Notice:
+    if isinstance(exc, NoReviewNumbers):
+        return Notice(level="error", title=_("No review numbers"),
+                      message=_("Steam didn't send this game's review numbers, and SteamSpy has none yet."),
+                      hint=_("Try again later."))
     host = _host(exc)
     if isinstance(exc, httpx.TimeoutException):
         return Notice(level="error", title=_("{host} timed out", host=host),
