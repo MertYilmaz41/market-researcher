@@ -770,6 +770,7 @@ function renderLive(job) {
       el("td", {}, finished ? pill(g.score, "small") : skel()),
       el("td", {}, finished && g.rating != null ? percent(g.rating) : skel()),
       el("td", { class: "num" }, finished && g.reviews != null ? fmt(g.reviews) : skel()),
+      el("td", { class: "num" }, finished && g.revenue != null ? (g.revenue ? money(g.revenue) : "F2P") : skel()),
       el("td", {}, el("span", { class: `stage ${g.stage}` }, (STAGES[g.stage] || (() => g.stage))(g))));
   };
   $("#live-table tbody").replaceChildren(...done.map(row), ...rest.map((g) => row(g)));

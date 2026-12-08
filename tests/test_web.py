@@ -553,6 +553,7 @@ def test_running_search_lists_its_games_and_warns_once_when_reviews_stall(client
         on_game(1, "Best Sim", "store", 0, 0, None)  # the previous store check ended: 9 is dropped
         on_game(1, "Best Sim", "reviews", 100, 400, None)
         on_game(2, "Other", "done", 0, 0, None)  # failed
+        on_game(3, "Best Sim copy", "done", 0, 0, best)
         at_reviews.set()
         go.wait(2)
         on_game(1, "Best Sim", "done", 0, 0, best)
@@ -563,9 +564,10 @@ def test_running_search_lists_its_games_and_warns_once_when_reviews_stall(client
     assert at_reviews.wait(2)
     job = client.get(f"/api/tag-runs/{run_id}").json()
     games = {g["appid"]: g for g in job["games"]}
-    assert set(games) == {1, 2} and "slow" not in job
+    assert set(games) == {1, 2, 3} and "slow" not in job
     assert (games[1]["stage"], games[1]["done"], games[1]["total"]) == ("reviews", 100, 400)
-    assert games[2]["stage"] == "failed"
+    assert games[2]["stage"] == "failed" and games[1]["revenue"] is None
+    assert games[3]["revenue"] == best.game.reviews * server.config.BOX_MID * best.game.base_price > 0
     clock[0] += server.SLOW_REVIEW_SECONDS
     job = client.get(f"/api/tag-runs/{run_id}").json()
     assert job["slow"]["title"] == "Steam's review service is slow"
