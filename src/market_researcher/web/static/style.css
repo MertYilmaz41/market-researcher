@@ -208,7 +208,7 @@ circle.logo-fg { fill: var(--logo-fg); }
 .combo { position: static; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: 14px; cursor: text; }
 .search-icon { flex: none; color: var(--muted); }
 .combo > input {
-  flex: 1 1 140px; min-width: 100px; height: 32px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit;
+  flex: 1 1 60px; min-width: 60px; height: 32px; padding: 0 4px; border: 0; background: none; color: var(--text); font: inherit;
 }
 .combo > input:focus, .combo > input.invalid { outline: none !important; }
 .tag-chips { display: contents; }
