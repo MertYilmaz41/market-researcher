@@ -1642,10 +1642,11 @@ function renderShortlist() {
           el("span", { class: "from" }, t("From"), " ", el("b", {}, s.source), s.added ? ` · ${t("starred {when}", { when: ago(s.added) })}` : "")),
         el("button", { type: "button", class: "remove", title: t("Remove from shortlist"),
           "aria-label": t("Remove {name} from the shortlist", { name: s.name }), onclick: () => toggleStar(s.appid) }, "★")),
-      el("div", { class: "stats3" },
+      el("div", { class: "stats3 stats4" },
         stat(t("Rating"), percent(s.rating)),
         stat(t("Reviews"), fmt(s.reviews)),
-        stat(t("Top complaint"), s.complaint ? `${s.complaint} ${pct(s.complaint_share)}` : "-")),
+        stat(t("Top complaint"), s.complaint ? `${s.complaint} ${pct(s.complaint_share)}` : "-"),
+        stat(t("Est. revenue"), s.revenue == null ? "-" : s.revenue ? money(s.revenue) : "F2P")),
       el("label", {}, t("Note"), note),
       el("label", { class: "compare-pick" }, el("input", { type: "checkbox", "data-appid": s.appid,
         checked: compare.picked.has(s.appid), onchange: (e) => pickCompare(s.appid, e.target.checked) }), t("Compare")));

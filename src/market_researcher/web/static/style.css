@@ -775,6 +775,7 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
 .compare-body thead th button:hover { color: var(--accent-ink); }
 .compare-body tbody th { width: 11em; font-weight: 500; color: var(--text-3); }
 .compare-body td div + div { margin-top: 4px; }
+.stats4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sl-card .stats3 .stat b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sl-card label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
 .sl-card textarea { resize: vertical; padding: 10px 12px; border-radius: var(--r-sm); border: 1px solid var(--line-2); background: var(--card); color: var(--text); font: inherit; font-size: 13px; line-height: 1.5; }
