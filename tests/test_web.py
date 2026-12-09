@@ -471,8 +471,20 @@ def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
     g = client.get("/api/shortlist").json()["games"][0]
     assert (g["revenue"], g["note"]) == (revenue, "great idea")
     assert server._runs.shortlist()[0]["revenue"] == revenue
+    # Its run is gone, or it was starred by AppID: the snapshot's reviews x Steam's price.
+    from market_researcher.models import AppDetails
+    from market_researcher.sources import steam_store
+    store = {"d": None}
+    monkeypatch.setattr(steam_store, "app_details", lambda http, appid: store["d"])
     server._runs.star(1, {**old, "run_id": "gone"})
-    assert client.get("/api/shortlist").json()["games"][0]["revenue"] is None
+    assert client.get("/api/shortlist").json()["games"][0]["revenue"] is None  # no price: not saved, tried again
+    store["d"] = AppDetails(appid=1, type="game", name="Best Sim", price_initial_cents=1999)
+    expected = boxmethod.estimate(old["reviews"], 19.99).gross_mid
+    assert client.get("/api/shortlist").json()["games"][0]["revenue"] == expected
+    assert server._runs.shortlist()[0]["revenue"] == expected
+    server._runs.star(1, {**old, "run_id": None, "source": "AppID"})
+    store["d"] = AppDetails(appid=1, type="game", name="Best Sim", is_free=True)
+    assert client.get("/api/shortlist").json()["games"][0]["revenue"] == 0  # F2P
     server._runs.star(1, {**old, "revenue": revenue})
 
     assert client.delete("/api/shortlist/1").json() == {"games": []}
