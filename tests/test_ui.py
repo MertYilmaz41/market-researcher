@@ -476,6 +476,8 @@ def test_ui_shortlist(base_url, browser):
     page.click('#table-view button[data-view="shortlist"]')
     page.wait_for_selector("#shortlist .sl-card")
     assert "Best Sim" in page.inner_text("#shortlist .sl-card") and page.is_visible("#shortlist-csv")
+    assert page.locator("#shortlist .sl-card .stats4 .stat").count() == 4
+    assert "$" in page.inner_text("#shortlist .sl-card .stats4 .stat >> nth=3")
     page.fill("#shortlist textarea.note", "Better bus <b>physics</b>")
     page.press("#shortlist textarea.note", "Tab")
     page.wait_for_selector("text=Note saved")

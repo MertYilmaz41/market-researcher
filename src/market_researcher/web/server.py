@@ -491,6 +491,7 @@ def _snapshot_of(a: Analysis, source: str, run_id: str | None) -> dict:
     top = a.mining.categories[0] if a.mining and a.mining.categories else None
     return {"name": a.game.name, "score": a.opportunity.score, "rating": a.game.rating, "reviews": a.game.reviews,
             "complaint": top.label if top else "", "complaint_share": top.share if top else None,
+            "revenue": boxmethod.estimate(a.game.reviews, a.game.base_price).gross_mid,  # 0: free to play
             "store_url": a.game.store_url, "source": source, "run_id": run_id}
 
 
@@ -504,8 +505,25 @@ def _snapshot(job_id: str, appid: int) -> dict:
     return _snapshot_of(a, pipeline.tag_label(job.request.tags), job_id)
 
 
+def _add_revenue(g: dict) -> dict:
+    """Games starred before snapshots kept the revenue get it once from their saved run (no network);
+    None if the run is gone."""
+    if "revenue" in g or not g.get("run_id"):
+        return g
+    try:
+        job = _job(g["run_id"])
+    except HTTPException:  # the run was deleted
+        return {**g, "revenue": None}
+    a = job.result and next((x for x in job.result.analyses if x.game.appid == g["appid"]), None)
+    if not a:
+        return {**g, "revenue": None}
+    snapshot = _snapshot_of(a, g["source"], g["run_id"])
+    _runs.star(g["appid"], snapshot)
+    return {**g, **snapshot}
+
+
 def _shortlist_json() -> list[dict]:
-    return [{**g, "complaint": _(g["complaint"]) if g["complaint"] else ""} for g in _runs.shortlist()]
+    return [{**g, "complaint": _(g["complaint"]) if g["complaint"] else ""} for g in map(_add_revenue, _runs.shortlist())]
 
 
 @app.get("/api/shortlist")

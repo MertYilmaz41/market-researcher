@@ -3,7 +3,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from market_researcher import notices, pipeline
+from market_researcher import boxmethod, notices, pipeline
 from market_researcher.cache import Cache
 from market_researcher.http import HttpClient
 from market_researcher.models import HistPoint, OpportunitySummary
@@ -450,6 +450,9 @@ def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
     games = client.put("/api/shortlist/1", json={"run_id": run_id}).json()["games"]
     assert [(g["appid"], g["name"], g["score"], g["source"], g["note"]) for g in games] == [
         (1, "Best Sim", 60, "Job Simulator", "")]
+    a = fake_result().analyses[0]
+    revenue = boxmethod.estimate(a.game.reviews, a.game.base_price).gross_mid
+    assert games[0]["revenue"] == revenue > 0
     assert client.put("/api/shortlist/1", json={"note": "  great idea  "}).json()["games"][0]["note"] == "great idea"
 
     csv = client.get("/api/shortlist.csv")
@@ -460,6 +463,17 @@ def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
 
     monkeypatch.setattr(server, "_jobs", {})  # restart: the shortlist is in the runs DB
     assert client.get("/api/shortlist").json()["games"][0]["note"] == "great idea"
+
+    # Starred before snapshots kept the revenue: filled once from the saved run, the note stays.
+    old = {k: v for k, v in server._runs.shortlist()[0].items() if k not in ("appid", "added", "note", "revenue")}
+    server._runs.star(1, old)
+    assert "revenue" not in server._runs.shortlist()[0]
+    g = client.get("/api/shortlist").json()["games"][0]
+    assert (g["revenue"], g["note"]) == (revenue, "great idea")
+    assert server._runs.shortlist()[0]["revenue"] == revenue
+    server._runs.star(1, {**old, "run_id": "gone"})
+    assert client.get("/api/shortlist").json()["games"][0]["revenue"] is None
+    server._runs.star(1, {**old, "revenue": revenue})
 
     assert client.delete("/api/shortlist/1").json() == {"games": []}
     assert client.delete("/api/shortlist/1").status_code == 404
