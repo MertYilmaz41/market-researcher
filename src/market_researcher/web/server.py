@@ -506,18 +506,29 @@ def _snapshot(job_id: str, appid: int) -> dict:
 
 
 def _add_revenue(g: dict) -> dict:
-    """Games starred before snapshots kept the revenue get it once from their saved run (no network);
-    None if the run is gone."""
-    if "revenue" in g or not g.get("run_id"):
+    """Games starred before snapshots kept the revenue get it once, saved: from their saved run, else from
+    the snapshot's reviews and Steam's price (one cached appdetails request). None if neither is known."""
+    if "revenue" in g:
         return g
-    try:
-        job = _job(g["run_id"])
-    except HTTPException:  # the run was deleted
-        return {**g, "revenue": None}
-    a = job.result and next((x for x in job.result.analyses if x.game.appid == g["appid"]), None)
-    if not a:
-        return {**g, "revenue": None}
-    snapshot = _snapshot_of(a, g["source"], g["run_id"])
+    a = None
+    if g.get("run_id"):
+        try:
+            job = _job(g["run_id"])
+            a = job.result and next((x for x in job.result.analyses if x.game.appid == g["appid"]), None)
+        except HTTPException:  # the run was deleted
+            pass
+    if a:
+        snapshot = _snapshot_of(a, g["source"], g["run_id"])
+    else:
+        try:
+            d = steam_store.app_details(_http(), g["appid"])
+        except Exception:  # offline or Steam down: try again next time
+            d = None
+        if d is None or not (d.is_free or d.price_initial_cents):
+            return {**g, "revenue": None}
+        price = 0 if d.is_free else d.price_initial_cents / 100
+        snapshot = {k: v for k, v in g.items() if k not in ("appid", "added", "note")}
+        snapshot["revenue"] = boxmethod.estimate(g["reviews"], price).gross_mid
     _runs.star(g["appid"], snapshot)
     return {**g, **snapshot}
 
