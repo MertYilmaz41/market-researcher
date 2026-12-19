@@ -17,6 +17,14 @@
   /* color: zinc neutrals + one violet accent. The only place colors are defined; palette.js reads these for JS.
      Violet is for actions, selection and good scores; --bad (rose) is for complaints; --good (green) for what
      players love. Every text color here is >= 4.5:1 on --bg, --panel and --card. */
+  /* the violet scale (the "Lavender" palette, #28): every violet role below, in both themes, is one of these.
+     Light text on 700 and darker, dark text on 300 and lighter. */
+  --violet-900: #4B2D93;
+  --violet-700: #6C44D5;
+  --violet-500: #8C70EB;
+  --violet-300: #B6A1FF;
+  --violet-100: #DDD5FF;
+  --violet-50: #F5F2FF;
   --bg: #0F0F12;
   --panel: #141417;     /* drawer, boxed tables, cards */
   --card: #18181B;      /* inputs, small stat cards, quotes */
@@ -31,8 +39,8 @@
   --text-3: #A1A1AA;
   --muted: #8E8E96;
   --faint: #71717A;
-  --accent: #A78BFA;      /* violet: primary actions, picks, focus, strong scores */
-  --accent-ink: #C4B5FD;  /* violet as text */
+  --accent: var(--violet-300); /* violet: primary actions, picks, focus, strong scores */
+  --accent-ink: var(--violet-100); /* violet as text */
   --on-accent: #17112B;   /* text on violet */
   --accent-2: #7DD3FC;    /* sky: "new", notes */
   --logo-bg: #7C3AED;     /* the logo (logo/mark.svg) keeps its own colors in both themes */
@@ -51,20 +59,20 @@
   --ai-ink: #D6CFEA;
   --ai-muted: #A79CC4;
   /* opportunity score: three steps (pills, ring) ... */
-  --score-hi: #A78BFA;    /* 65+ */
+  --score-hi: var(--violet-300); /* 67+ */
   --score-mid: #E4E4E7;   /* 45-64 */
   --score-lo: #A1A1AA;    /* under 45 */
   --score-none: #52525B;  /* no score yet */
   /* ... and four for the map's bubbles, gray to violet */
   --map-0: #52525B;
   --map-1: #8E8E96;
-  --map-2: #C4B5FD;
-  --map-3: #A78BFA;
-  /* the home hero's gradient (hero.js mixes these four; never brighter than --hero-4, so --text on it is >= 6:1) */
+  --map-2: var(--violet-500);
+  --map-3: var(--violet-300);
+  /* the home hero's gradient (hero.js mixes these four; never brighter than --hero-4, so --text on it is >= 5.5:1) */
   --hero-1: #121019;
   --hero-2: #2A1A5E;
-  --hero-3: #4B2D93;
-  --hero-4: #6C44D5;
+  --hero-3: var(--violet-900);
+  --hero-4: var(--violet-700);
   --shadow: rgb(0 0 0 / .45);
 
   /* type: display for headings and scores, body for text, mono for numbers */
@@ -100,8 +108,8 @@
   --text-3: #52525B;
   --muted: #63636B;
   --faint: #71717A;
-  --accent: #7C3AED;
-  --accent-ink: #6D28D9;
+  --accent: var(--violet-700);
+  --accent-ink: var(--violet-900);
   --on-accent: #FFFFFF;
   --accent-2: #0369A1;
   --good: #059669;
@@ -112,22 +120,22 @@
   --bad-soft: #FB7185;
   --warn: #B45309;
   --info: #0369A1;
-  --ai-bg: #F5F3FF;
-  --ai-line: #DDD6FE;
+  --ai-bg: var(--violet-50);
+  --ai-line: var(--violet-100);
   --ai-ink: #3F3460;
   --ai-muted: #6D5BA8;
-  --score-hi: #7C3AED;
+  --score-hi: var(--violet-700);
   --score-mid: #27272A;
   --score-lo: #52525B;
   --score-none: #A1A1AA;
   --map-0: #A1A1AA;
   --map-1: #71717A;
-  --map-2: #A78BFA;
-  --map-3: #7C3AED;
-  --hero-1: #F5F2FF;      /* never darker than --hero-4, so --text-2 on it is >= 4.5:1 */
-  --hero-2: #DDD5FF;
+  --map-2: var(--violet-300);
+  --map-3: var(--violet-700);
+  --hero-1: var(--violet-50); /* never darker than --hero-4, so --text-2 on it is >= 4.5:1 */
+  --hero-2: var(--violet-100);
   --hero-3: #C9B9FF;
-  --hero-4: #B6A1FF;
+  --hero-4: var(--violet-300);
   --shadow: rgb(16 24 40 / .14);
   color-scheme: light;
 }
