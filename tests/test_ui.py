@@ -455,12 +455,13 @@ def test_ui_home_hero(base_url, browser):
     page = _open(browser, base_url)
     assert "is-home" in page.get_attribute("#games-view", "class")
     assert page.is_visible("#hero-start") and page.is_visible("#home-runs") and page.is_hidden("#ranking")
+    assert page.is_visible("#hero-logo")
     page.click("#hero-start")
     assert page.is_visible("#tag-pop")
     page.keyboard.press("Escape")
     _search(page)
     assert "is-home" not in page.get_attribute("#games-view", "class")
-    assert page.is_hidden("#home-runs") and page.is_hidden("#hero-start")
+    assert page.is_hidden("#home-runs") and page.is_hidden("#hero-start") and page.is_hidden("#hero-logo")
     # Back on the start page the finished search is listed and opens again.
     with page.expect_navigation():
         page.click(".brand")
