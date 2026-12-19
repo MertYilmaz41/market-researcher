@@ -60,6 +60,7 @@
   --ai-muted: #A79CC4;
   /* opportunity score: three steps (pills, ring) ... */
   --score-hi: var(--violet-300); /* 67+ */
+  --score-hi-ink: var(--violet-300); /* its pill's text: >= 4.5:1 on its own tint over every surface */
   --score-mid: #E4E4E7;   /* 45-64 */
   --score-lo: #A1A1AA;    /* under 45 */
   --score-none: #52525B;  /* no score yet */
@@ -125,6 +126,7 @@
   --ai-ink: #3F3460;
   --ai-muted: #6D5BA8;
   --score-hi: var(--violet-700);
+  --score-hi-ink: var(--violet-900); /* 700 on its tint over --card was 4.4:1 (#29) */
   --score-mid: #27272A;
   --score-lo: #52525B;
   --score-none: #A1A1AA;
@@ -495,7 +497,7 @@ td { padding: 0 16px; vertical-align: middle; }
   font-family: var(--font-display); font-weight: 600; font-size: 16px;
 }
 .pill.mid { --c: var(--score-mid); background: color-mix(in srgb, var(--c) 10%, transparent); }
-.pill.hi { --c: var(--score-hi); }
+.pill.hi { --c: var(--score-hi); color: var(--score-hi-ink); }
 .pill.none { --c: var(--muted); background: transparent; border: 1px dashed var(--line-2); }
 .pill.small { min-width: 36px; height: 26px; font-size: 14px; }
 .pill.big { width: 48px; height: 48px; border-radius: 12px; font-size: 20px; }
