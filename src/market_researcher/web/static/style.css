@@ -994,6 +994,20 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
   .actions > * { height: 48px; }
   .market-cards { grid-template-columns: 1fr; }
 }
+/* Keep the top bar on one row on desktop: its items need ~1,410px with labels (#36).
+   The help buttons keep their aria-label and title as icons. */
+@media (max-width: 1599px) {
+  .help-btn span { display: none; }
+  .help-btn { padding: 0 10px; }
+}
+@media (max-width: 1279px) {
+  .brand-name { display: none; }
+  .topbar { gap: 12px; }
+}
+@media (max-width: 1099px) {
+  .topbar { gap: 8px; padding: 10px 16px; }
+  .nav button { padding: 0 8px; }
+}
 @media (max-width: 640px) {
   .brand-name { display: none; }
   .topbar { gap: 8px; }
