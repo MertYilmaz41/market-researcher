@@ -198,6 +198,20 @@ input.invalid { outline: 2px solid var(--bad) !important; border-color: transpar
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
+/* Glass (#31): translucent and blurred, over the page scrolling under it. 85% of --bg keeps its text's
+   contrast whatever passes under it (the hero's brightest violet included). Solid where blur is missing
+   or the system asks for less transparency. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .topbar {
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: blur(18px) saturate(160%);
+    border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
 .brand:hover { text-decoration: none; }
 .brand .logo { flex: none; }
@@ -938,6 +952,14 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
   body.drawer-wide .actions { max-width: 460px; }
 }
 @media (max-width: 1000px), (max-height: 680px) { .drawer-expand { display: none; } }
+
+/* ---------- desktop: the top bar lies over the main area, which scrolls under it (the glass shows it);
+   the drawer still starts below the bar. --topbar-h is the bar's height, kept by app.js. ---------- */
+@media (min-width: 1001px) and (min-height: 681px) {
+  .topbar { position: absolute; top: 0; left: 0; right: 0; }
+  .main { padding-top: calc(var(--topbar-h, 65px) + 28px); scroll-padding-top: calc(var(--topbar-h, 65px) + 12px); }
+  .drawer { margin-top: var(--topbar-h, 65px); }
+}
 
 /* ---------- narrow or short screens: normal page scroll; the drawer becomes a full-screen sheet ---------- */
 @media (max-width: 1000px), (max-height: 680px) {

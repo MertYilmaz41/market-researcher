@@ -145,6 +145,11 @@ async function apiError(res) {
 }
 
 // ---------- opportunity map (2D SVG, no CDN needed) ----------
+// The top bar's height for the layout that lets the page scroll under it (style.css, --topbar-h): it wraps
+// to two rows on narrower desktops.
+new ResizeObserver(([e]) => document.documentElement.style.setProperty("--topbar-h", `${Math.ceil(e.borderBoxSize[0].blockSize)}px`))
+  .observe(document.querySelector(".topbar"));
+
 const map = createMap2d($("#map"), { onSelect: (appid) => selectGame(appid), describe: mapCard, axes: () => state.result?.axes });
 const mapLegend = () => t("Bubble size = est. revenue · free-to-play games get the smallest bubble · color = score · ratings exclude review-bomb periods");
 $("#map-legend").textContent = mapLegend();
