@@ -312,6 +312,24 @@ li[aria-selected="true"] .check { background: var(--accent); border-color: var(-
 .help-btn:hover { filter: brightness(1.08); }
 .help-btn.secondary { background: transparent; color: var(--accent-ink); }
 .help-note { color: var(--muted); }
+/* Liquid buttons (#42): a rim lit from above, a sheen on the top half and a soft violet glow give the filled
+   violet buttons the depth of glass. CSS only: nothing colorful lies behind them in the top bar to refract
+   (Choose tags also refracts the hero gradient, see [data-glass] below). */
+.liquid {
+  position: relative; isolation: isolate; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 1px rgb(0 0 0 / .22),
+    inset 0 0 0 1px rgb(255 255 255 / .14), 0 6px 16px -6px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.liquid::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120% 90% at 30% -20%, rgb(255 255 255 / .42), rgb(255 255 255 / .08) 55%, transparent 70%);
+  transition: transform .4s ease;
+}
+.liquid:hover::before { transform: translateX(12%); }
+@media (prefers-reduced-transparency: reduce) {
+  .liquid { box-shadow: none; }
+  .liquid::before { content: none; }
+}
 .topbar-seg { flex: none; }
 .topbar-seg button { display: inline-grid; place-items: center; min-width: 36px; padding: 0 10px; }
 /* margin-left: auto keeps it at the right end of its row when the bar wraps, so its popover opens on screen (#24) */
@@ -920,6 +938,8 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
   background: color-mix(in srgb, var(--card) 30%, transparent); color: var(--text);
   border-color: color-mix(in srgb, var(--text) 22%, transparent);
 }
+/* Choose tags is glass too, tinted violet so it still reads as the main action */
+.is-home .hero-bg.on ~ * #hero-start[data-glass] { background: color-mix(in srgb, var(--violet-500) 42%, transparent); color: var(--text); }
 .is-home > .results { display: none; }
 .is-home > .home { display: contents; }
 .home-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
