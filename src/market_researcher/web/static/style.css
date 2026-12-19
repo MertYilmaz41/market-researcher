@@ -906,6 +906,12 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
 .is-home .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--text); font-size: 13px; }
 .is-home .hero-cta button { height: 40px; padding: 0 18px; border-radius: var(--r-md); font-size: 14px; }
 .is-home > .title-area .filter-chip { background: var(--card); color: var(--text-2); }
+/* Liquid glass (#37): hero.js bends the gradient under [data-glass]; only a light tint here, so it shows.
+   Without WebGL the canvas never gets .on and the chip stays solid. */
+.is-home .hero-bg.on ~ * [data-glass] {
+  background: color-mix(in srgb, var(--card) 30%, transparent); color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 22%, transparent);
+}
 .is-home > .results { display: none; }
 .is-home > .home { display: contents; }
 .home-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
