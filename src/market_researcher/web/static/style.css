@@ -60,6 +60,11 @@
   --map-1: #8E8E96;
   --map-2: #C4B5FD;
   --map-3: #A78BFA;
+  /* the home hero's gradient (hero.js mixes these four; never brighter than --hero-4, so --text on it is >= 6:1) */
+  --hero-1: #121019;
+  --hero-2: #2A1A5E;
+  --hero-3: #4B2D93;
+  --hero-4: #6C44D5;
   --shadow: rgb(0 0 0 / .45);
 
   /* type: display for headings and scores, body for text, mono for numbers */
@@ -119,6 +124,10 @@
   --map-1: #71717A;
   --map-2: #A78BFA;
   --map-3: #7C3AED;
+  --hero-1: #F5F2FF;      /* never darker than --hero-4, so --text-2 on it is >= 4.5:1 */
+  --hero-2: #DDD5FF;
+  --hero-3: #C9B9FF;
+  --hero-4: #B6A1FF;
   --shadow: rgb(16 24 40 / .14);
   color-scheme: light;
 }
@@ -839,6 +848,58 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
 .help-body section > * { margin: 0; }
 .help-body h3 { font-size: var(--fs-base); margin-bottom: var(--s1); }
 .help-body p { color: var(--muted); line-height: 1.55; }
+
+/* ---------- the home screen (Games view before any search): the title is a hero beside three cards ---------- */
+.hero-bg, .hero-cta, .home { display: none; }
+.view.is-home:not([hidden]) {
+  display: grid; gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-areas: "hero hero runs" "markets list runs";
+}
+.is-home > .title-area {
+  grid-area: hero; position: relative; isolation: isolate; justify-content: flex-end; gap: 14px;
+  min-height: 320px; padding: 36px; border: 1px solid var(--line); border-radius: 20px;
+  /* under the canvas: what shows without WebGL, and while the first frame loads */
+  background: radial-gradient(120% 140% at 85% 10%, var(--hero-4), var(--hero-3) 35%, var(--hero-2) 65%, var(--hero-1));
+}
+.is-home .hero-bg {
+  display: block; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%;
+  border-radius: inherit; opacity: 0; transition: opacity .8s ease;
+}
+.is-home .hero-bg.on { opacity: 1; }
+.is-home > .title-area h1 { max-width: 14ch; font-size: 48px; line-height: 1.04; letter-spacing: -0.03em; }
+.is-home > .title-area .lead { max-width: 520px; color: var(--text); }
+.is-home .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--text); font-size: 13px; }
+.is-home .hero-cta button { height: 40px; padding: 0 18px; border-radius: var(--r-md); font-size: 14px; }
+.is-home > .title-area .filter-chip { background: var(--card); color: var(--text-2); }
+.is-home > .results { display: none; }
+.is-home > .home { display: contents; }
+.home-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.home-runs { grid-area: runs; }
+.home-markets { grid-area: markets; }
+.home-shortlist { grid-area: list; }
+.home-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.home-head h2 { font-size: 16px; }
+.home-head .link-btn[hidden] { display: none; }
+.home-note { margin: -6px 0 0; font-size: 12px; color: var(--muted); }
+.home-note[hidden] { display: none; }
+.home-list { display: flex; flex-direction: column; margin: 0 -8px; padding: 0; list-style: none; }
+.home-list li { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 9px 8px; border-radius: var(--r-sm); cursor: pointer; }
+.home-list li + li { border-top: 1px solid var(--line-soft); }
+.home-list li:hover, .home-list li:focus-visible { background: var(--card); }
+.home-list b { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.home-meta { font-size: 12px; color: var(--muted); }
+.home-list .home-row { flex-direction: row; align-items: center; gap: 10px; }
+.home-row b { flex: 1 1 auto; }
+.home-rank { width: 16px; color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
+.home-val { color: var(--accent-ink); font-family: var(--font-mono); font-size: 13px; }
+.home-list .home-none { padding: 6px 8px; color: var(--muted); cursor: default; line-height: 1.5; }
+.home-list .home-none:hover { background: none; }
+@media (max-width: 1000px) {
+  .view.is-home:not([hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "runs" "markets" "list"; }
+  .is-home > .title-area { min-height: 0; padding: 28px 22px; }
+  .is-home > .title-area h1 { font-size: 36px; }
+}
 
 /* Less motion when the system asks for it: no sliding, pulsing or fading in. */
 @media (prefers-reduced-motion: reduce) {

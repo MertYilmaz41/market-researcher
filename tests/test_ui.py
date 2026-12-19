@@ -450,6 +450,27 @@ def test_ui_cache_popover_stays_on_screen(base_url, browser, width):
     assert page.errors == []
 
 
+def test_ui_home_hero(base_url, browser):
+    """Before any search the Games view is a hero with cards; a search's result replaces it."""
+    page = _open(browser, base_url)
+    assert "is-home" in page.get_attribute("#games-view", "class")
+    assert page.is_visible("#hero-start") and page.is_visible("#home-runs") and page.is_hidden("#ranking")
+    page.click("#hero-start")
+    assert page.is_visible("#tag-pop")
+    page.keyboard.press("Escape")
+    _search(page)
+    assert "is-home" not in page.get_attribute("#games-view", "class")
+    assert page.is_hidden("#home-runs") and page.is_hidden("#hero-start")
+    # Back on the start page the finished search is listed and opens again.
+    with page.expect_navigation():
+        page.click(".brand")
+    page.wait_for_selector("#home-runs li[tabindex]")
+    page.click("#home-runs li[tabindex]")
+    page.wait_for_selector("#ranking tbody tr")
+    assert "is-home" not in page.get_attribute("#games-view", "class")
+    assert page.errors == []
+
+
 def test_ui_logo_goes_home(base_url, browser):
     page = _open(browser, base_url)
     _search(page)
@@ -660,11 +681,13 @@ def test_ui_help_dialog(base_url, browser):
     page.keyboard.press("Escape")
     assert page.is_hidden("#glossary")
 
-    # An info button explains its term on hover.
-    page.hover('#ranking th .info[data-term="revenue"]')
-    assert page.is_visible("#term-tip") and "Box Method" in page.inner_text("#term-tip")
+    # An info button explains its term on hover (the ranking's header is hidden on the home screen: use the Filters').
+    page.click("#filters-toggle")
+    page.hover('#filters .info[data-term="min_reviews"]')
+    assert page.is_visible("#term-tip") and "proven the demand" in page.inner_text("#term-tip")
     page.mouse.move(5, 5)
     assert page.is_hidden("#term-tip")
+    page.click("#filters-toggle")
 
     # Dark | light: the switch sets the theme on <html> and remembers it across a reload.
     assert page.get_attribute("html", "data-theme") in ("dark", "light")

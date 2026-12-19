@@ -1,5 +1,6 @@
 import { cssVar, scoreColor, scoreLevel } from "/static/palette.js";
 import { createMap2d } from "/static/map2d.js";
+import { heroGradient } from "/static/hero.js";
 import { applyStatic, dateTime, decimal, fmt, getLang, pct, percent, setLang, t } from "/static/i18n.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -238,6 +239,7 @@ function setSearching(on) {
   document.body.classList.toggle("searching", on);
   setButtonBusy($("#run"), on, on ? t("Searching...") : t("Search"));
   renderSummary(); // the AI chip hides while a search runs; the result is drawn before this flag clears
+  updateHome();
 }
 
 function setAnalyzing(on) {
@@ -963,6 +965,7 @@ function fillResult(result, id, quiet, toasts) {
   $("#download-csv").href = `/api/tag-runs/${id}/ranking.csv?lang=${getLang()}`;
   $("#downloads").hidden = !state.games.length;
   if (!quiet) setTableView("games");
+  updateHome();
 
   $("#table-empty").hidden = state.games.length > 0;
   $("#map-legend").hidden = gamesMode !== "map" || !state.games.length;
@@ -1232,6 +1235,7 @@ function setTableView(view) {
   if (view === "markets") $("#markets-filter-slot").append(filters);
   else if (view === "games") $("#games-view .chip-row").prepend(filters);
   if (view === "shortlist") renderShortlist();
+  updateHome();
   applyWide();
   syncRoute();
 }
@@ -1412,6 +1416,72 @@ function pickTag(tag, from) {
   togglePick(tag);
 }
 
+// ---------- the home screen: before any search the title becomes a hero beside three cards ----------
+// Shown while there is no result and no search runs; the gradient (hero.js) only runs while it shows.
+const gradient = heroGradient($("#hero-bg"));
+function updateHome() {
+  const on = !state.result && !state.searching;
+  $("#games-view").classList.toggle("is-home", on);
+  if (on && tableView === "games") gradient.start();
+  else gradient.stop();
+}
+
+let homeMarket = null; // the latest saved market ranking: "See all" opens it
+const homeNone = (text) => el("li", { class: "home-none" }, text);
+
+// Recent searches and the top of the latest market ranking, from the saved runs.
+async function loadHome() {
+  let runs = [];
+  try {
+    const res = await api("/api/runs");
+    if (res.ok) runs = (await res.json()).runs;
+  } catch { /* the cards say there is nothing yet */ }
+  const searches = runs.filter((r) => r.kind === "tag" && r.n > 0).slice(0, 6);
+  $("#home-runs").replaceChildren(...(searches.length
+    ? searches.map((r) => clickable(el("li", {},
+      el("b", { title: r.label }, r.label),
+      el("span", { class: "home-meta" }, `${dateTime(r.created)} · ${r.n === 1 ? t("{n} game", { n: r.n }) : t("{n} games", { n: r.n })}`)),
+    () => openRun(r)))
+    : [homeNone(t("No searches yet. Finished searches appear here."))]));
+
+  const list = $("#home-markets");
+  const market = homeMarket = runs.find((r) => r.kind === "market") || null;
+  $(".home-note").hidden = !market;
+  if (!market) return list.replaceChildren(homeNone(t("Build the market ranking to see the tags whose earlier games most often became hits.")));
+  try {
+    const res = await api(`/api/market-runs/${market.id}`);
+    if (!res.ok) throw await apiError(res);
+    const rows = (await res.json()).result.rows.slice(0, 4);
+    list.replaceChildren(...rows.map((r, i) => clickable(el("li", { class: "home-row", title: t("Add {tag} to the search", { tag: r.tag }) },
+      el("span", { class: "home-rank" }, i + 1),
+      el("b", {}, r.tag),
+      el("span", { class: "home-val" }, r.hit_rate == null ? "–" : pct(r.hit_rate))),
+    () => pickTag(r.tag, "home"))));
+  } catch {
+    list.replaceChildren(homeNone(t("Build the market ranking to see the tags whose earlier games most often became hits.")));
+  }
+}
+
+// The best-scored starred games.
+function renderHomeShortlist() {
+  const best = [...state.shortlist].sort((a, b) => (b.score ?? -1) - (a.score ?? -1)).slice(0, 4);
+  $("#home-shortlist-all").hidden = !state.shortlist.length;
+  $("#home-shortlist").replaceChildren(...(best.length
+    ? best.map((s) => clickable(el("li", { class: "home-row" },
+      pill(s.score, "small"),
+      el("b", {}, s.name),
+      el("span", { class: "home-meta", title: t("Rating") }, s.rating == null ? "" : percent(s.rating))),
+    () => openGame(s.appid)))
+    : [homeNone(t("No games yet. Open a game and press Shortlist to keep it here."))]));
+}
+
+$("#hero-start").addEventListener("click", () => {
+  tagInput.focus();
+  openTagList("");
+});
+$("#home-markets-all").addEventListener("click", () => (homeMarket ? openRun(homeMarket) : setTableView("markets")));
+$("#home-shortlist-all").addEventListener("click", () => setTableView("shortlist"));
+
 // ---------- Past searches: every finished search and market ranking is saved on the server ----------
 // Listed in the search box's dropdown while nothing is typed.
 let runsLoaded = false;
@@ -1580,6 +1650,7 @@ function refreshStars() {
   for (const b of document.querySelectorAll(".star[data-appid]")) b.replaceWith(starButton(+b.dataset.appid));
   $("#shortlist-count").textContent = state.shortlist.length || "";
   if (tableView === "shortlist") renderShortlist();
+  renderHomeShortlist();
 }
 
 async function shortlistCall(path, options) {
@@ -2290,6 +2361,7 @@ async function setLanguage(value) {
   marketsButton();
   if (markets.result) renderMarkets();
   loadShortlist(); // complaint names come in the new language
+  loadHome();
   renderTitle();
   if (state.games.length) renderTable();
   try {
@@ -2324,5 +2396,6 @@ let savedMode = "table";
 try { savedMode = localStorage.getItem("gamesMode") || "table"; } catch { /* storage blocked */ }
 setGamesMode(savedMode);
 setLanguage(getLang());
+updateHome();
 if (location.hash) applyRoute();
 loadCache(true); // warns once if the cache has grown large
