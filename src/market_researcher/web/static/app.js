@@ -148,6 +148,8 @@ async function apiError(res) {
 // ---------- opportunity map (2D SVG, no CDN needed) ----------
 // The top bar's height for the layout that lets the page scroll under it (style.css, --topbar-h): it wraps
 // to two rows on narrower desktops.
+// The top bar's liquid glass needs SVG filters in backdrop-filter, which only Chromium draws (#38).
+if (navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium")) document.documentElement.classList.add("lg-refract");
 new ResizeObserver(([e]) => document.documentElement.style.setProperty("--topbar-h", `${Math.ceil(e.borderBoxSize[0].blockSize)}px`))
   .observe(document.querySelector(".topbar"));
 
