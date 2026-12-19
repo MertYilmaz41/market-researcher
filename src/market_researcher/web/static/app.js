@@ -1,6 +1,7 @@
 import { cssVar, scoreColor, scoreLevel } from "/static/palette.js";
 import { createMap2d } from "/static/map2d.js";
 import { heroGradient } from "/static/hero.js";
+import { liquidLogo } from "/static/liquid-logo.js";
 import { applyStatic, dateTime, decimal, fmt, getLang, pct, percent, setLang, t } from "/static/i18n.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -1422,13 +1423,19 @@ function pickTag(tag, from) {
 }
 
 // ---------- the home screen: before any search the title becomes a hero beside three cards ----------
-// Shown while there is no result and no search runs; the gradient (hero.js) only runs while it shows.
+// Shown while there is no result and no search runs; the gradient (hero.js) and the logo (liquid-logo.js) only run while it shows.
 const gradient = heroGradient($("#hero-bg"));
+const heroLogo = liquidLogo($("#hero-logo canvas"));
 function updateHome() {
   const on = !state.result && !state.searching;
   $("#games-view").classList.toggle("is-home", on);
-  if (on && tableView === "games") gradient.start();
-  else gradient.stop();
+  if (on && tableView === "games") {
+    gradient.start();
+    heroLogo.start();
+  } else {
+    gradient.stop();
+    heroLogo.stop();
+  }
 }
 
 let homeMarket = null; // the latest saved market ranking: "See all" opens it
@@ -2391,6 +2398,8 @@ function setTheme(theme) {
   for (const b of document.querySelectorAll("#theme button")) b.setAttribute("aria-pressed", String(b.dataset.theme === theme));
   try { localStorage.setItem("theme", theme); } catch { /* storage blocked: not remembered */ }
   map.relabel(); // redraws
+  gradient.recolor();
+  heroLogo.recolor();
   if (state.panelGame) renderPanel(state.panelGame, panelTab(), false);
 }
 document.querySelectorAll("#theme button").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.theme)));

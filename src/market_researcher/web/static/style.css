@@ -874,7 +874,7 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
 .help-body p { color: var(--muted); line-height: 1.55; }
 
 /* ---------- the home screen (Games view before any search): the title is a hero beside three cards ---------- */
-.hero-bg, .hero-cta, .home { display: none; }
+.hero-bg, .hero-cta, .hero-logo, .home { display: none; }
 .view.is-home:not([hidden]) {
   display: grid; gap: 16px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -891,6 +891,15 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
   border-radius: inherit; opacity: 0; transition: opacity .8s ease;
 }
 .is-home .hero-bg.on { opacity: 1; }
+/* the logo mark on the hero's right (liquid-logo.js), clear of the text at 1440 wide; gone at 1000px or less */
+.is-home .hero-logo {
+  display: block; position: absolute; top: 50%; right: 44px; width: 180px; height: 180px;
+  transform: translateY(-50%); pointer-events: none;
+}
+.hero-logo canvas, .hero-logo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-logo canvas { opacity: 0; transition: opacity .8s ease; }
+.hero-logo canvas.on { opacity: 1; }
+.hero-logo canvas.on + svg { opacity: 0; transition: opacity .8s ease; }
 .is-home > .title-area h1 { max-width: 14ch; font-size: 48px; line-height: 1.04; letter-spacing: -0.03em; }
 .is-home > .title-area .lead { max-width: 520px; color: var(--text); }
 .is-home .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--text); font-size: 13px; }
@@ -923,6 +932,7 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
   .view.is-home:not([hidden]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "runs" "markets" "list"; }
   .is-home > .title-area { min-height: 0; padding: 28px 22px; }
   .is-home > .title-area h1 { font-size: 36px; }
+  .is-home .hero-logo { display: none; }
 }
 
 /* Less motion when the system asks for it: no sliding, pulsing or fading in. */
