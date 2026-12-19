@@ -298,7 +298,9 @@ def test_ui_turkish(base_url, browser):
     page.wait_for_function("document.querySelector('#panel .tabs')?.innerText.includes('Şikayetler')")
     assert page.get_attribute("html", "lang") == "tr"
     assert page.get_attribute('#lang button[data-lang="tr"]', "aria-pressed") == "true"
-    assert page.inner_text("#help-toggle").strip() == "Nasıl çalışır?"
+    # under 1600px the button is an icon: its label is hidden, its aria-label names it (#36)
+    assert page.text_content("#help-toggle span").strip() == "Nasıl çalışır?"
+    assert page.get_attribute("#help-toggle", "aria-label") == "Nasıl çalışır?"
     assert page.text_content("#ranking thead th:nth-child(3)") == "Puan"
     assert page.locator("#ranking tbody tr").count() == 2
     assert "Şikayetler" in page.inner_text("#panel .tabs") and "Genel bakış" in page.inner_text("#panel .tabs")
@@ -402,7 +404,9 @@ def test_ui_remembers_filters_and_tags(base_url, browser):
 def test_ui_top_bar_switches(base_url, browser):
     page = _open(browser, base_url)
     # How it works has a visible label; language and theme are separate switches, both always shown
-    assert page.inner_text("#help-toggle").strip() == "How it works"
+    # under 1600px the button is an icon: its label is hidden, its aria-label names it (#36)
+    assert page.text_content("#help-toggle span").strip() == "How it works"
+    assert page.get_attribute("#help-toggle", "aria-label") == "How it works"
     assert page.is_visible("#lang") and page.is_visible("#theme")
     assert page.query_selector("#lang #theme, #theme #lang") is None
     page.click('#theme button[data-theme="light"]')
