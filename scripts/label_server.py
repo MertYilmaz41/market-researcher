@@ -202,7 +202,7 @@ def main() -> None:
     ap.add_argument("input", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--sample", type=int, default=None)
-    ap.add_argument("--port", type=int, default=8502)
+    ap.add_argument("--port", type=int, default=8504)
     ap.add_argument("--exclude", type=Path, nargs="*", default=[])
     args = ap.parse_args()
     rows = [json.loads(line) for line in args.input.read_text(encoding="utf-8").splitlines() if line.strip()]
