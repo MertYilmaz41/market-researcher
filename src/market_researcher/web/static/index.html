@@ -156,9 +156,14 @@
     <main class="main">
       <div id="games-view" class="view">
         <div class="title-area">
+          <canvas id="hero-bg" class="hero-bg" aria-hidden="true"></canvas>
           <span id="games-kicker" class="kicker" hidden></span>
           <h1 id="table-title">Find underserved audiences</h1>
           <p id="market-line" class="lead"></p>
+          <div class="hero-cta">
+            <button type="button" id="hero-start" class="primary" data-i18n>Choose tags</button>
+            <span data-i18n>or paste a game's AppID in the search box.</span>
+          </div>
           <p id="track-line" class="track-line"></p>
           <p id="peers-line" class="peers-line" aria-live="polite"></p>
           <p id="narrow-line" class="narrow-line"></p>
@@ -190,6 +195,23 @@
           </div>
           <section id="opp-summary" class="opp-summary" hidden>
             <div class="opp-body"></div>
+          </section>
+        </div>
+
+        <!-- The home screen (before any search): bento cards beside the title, which becomes the hero -->
+        <div id="home" class="home">
+          <section class="home-card home-runs" aria-labelledby="home-runs-title">
+            <div class="home-head"><h2 id="home-runs-title" data-i18n>Recent searches</h2></div>
+            <ul id="home-runs" class="home-list"></ul>
+          </section>
+          <section class="home-card home-markets" aria-labelledby="home-markets-title">
+            <div class="home-head"><h2 id="home-markets-title" data-i18n>Top markets</h2><button type="button" id="home-markets-all" class="link-btn" data-i18n>See all</button></div>
+            <p class="home-note" data-i18n>Share of each tag's games from 2 to 4 years ago that became hits</p>
+            <ul id="home-markets" class="home-list"></ul>
+          </section>
+          <section class="home-card home-shortlist" aria-labelledby="home-shortlist-title">
+            <div class="home-head"><h2 id="home-shortlist-title" data-i18n>Shortlist</h2><button type="button" id="home-shortlist-all" class="link-btn" data-i18n>See all</button></div>
+            <ul id="home-shortlist" class="home-list"></ul>
           </section>
         </div>
 
