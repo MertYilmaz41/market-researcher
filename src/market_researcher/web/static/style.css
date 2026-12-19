@@ -733,7 +733,8 @@ button.chip[aria-pressed="true"] { color: var(--accent-ink); border-color: var(-
 /* ---------- Markets ---------- */
 .market-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .market-cards[hidden], .market-tools[hidden], #markets-wrap[hidden] { display: none; }
-.market-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--ai-line); background: var(--ai-bg); cursor: pointer; text-align: left; color: var(--text); }
+.market-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: var(--radius); border: 1px solid var(--ai-line); background: var(--ai-bg); cursor: pointer; text-align: left; color: var(--text);
+  white-space: normal; /* a button: without this its description ran past the card (#33) */ }
 .market-card:hover { border-color: var(--accent); }
 .market-card .top { display: flex; align-items: baseline; justify-content: space-between; font-size: 12px; color: var(--ai-muted); }
 .market-card .top b { font-weight: 500; color: var(--accent-ink); }
