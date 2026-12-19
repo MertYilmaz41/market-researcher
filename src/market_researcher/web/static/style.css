@@ -209,8 +209,21 @@ input.invalid { outline: 2px solid var(--bad) !important; border-color: transpar
     border-bottom-color: color-mix(in srgb, var(--line) 70%, transparent);
   }
 }
+/* Liquid glass (#38), Chromium only (Firefox and Safari don't apply SVG filters in backdrop-filter): the
+   #bar-glass filter in index.html. The bottom 10px, the bar's padding, is lighter so the bent content shows;
+   the text above it keeps the 85% tint. */
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+@media (min-width: 1001px) and (min-height: 681px) {
+  .lg-refract .topbar {
+    -webkit-backdrop-filter: url(#bar-glass); backdrop-filter: url(#bar-glass);
+    background: linear-gradient(color-mix(in srgb, var(--bg) 85%, transparent) calc(100% - 10px),
+                                color-mix(in srgb, var(--bg) 40%, transparent));
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--text) 10%, transparent);
+  }
+}
 @media (prefers-reduced-transparency: reduce) {
-  .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lg-refract .topbar { box-shadow: none; }
+  .topbar, .lg-refract .topbar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
 .brand:hover { text-decoration: none; }
