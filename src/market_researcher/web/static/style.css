@@ -226,7 +226,7 @@ circle.logo-fg { fill: var(--logo-fg); }
 }
 .nav button:hover { color: var(--text); }
 .nav button[aria-pressed="true"] { background: var(--sel); color: var(--text); }
-.nav .count { font-size: 12px; color: var(--muted); }
+.nav .count { font-size: 12px; color: var(--text-3); } /* not --muted: over the glass bar that dropped to 3.9:1 (#35) */
 .nav .count:empty { display: none; }
 .topbar-gap { flex: 1 1 0; }
 
