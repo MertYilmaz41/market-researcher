@@ -415,6 +415,17 @@ def test_ui_top_bar_switches(base_url, browser):
     assert page.errors == []
 
 
+def test_ui_search_button_keeps_its_width_with_many_tags(base_url, browser):
+    # Five chips wrap in the box; the button used to shrink below its label (#49)
+    for width in (1440, 1001, 390):
+        page = _open(browser, base_url, width=width, picked=False)
+        page.evaluate("tags => localStorage.setItem('filters', JSON.stringify({tags}))", TAGS)
+        page.reload()
+        page.wait_for_function("document.querySelectorAll('.tag-chip').length === 5")
+        assert page.evaluate("(() => { const b = document.querySelector('#run'); return b.scrollWidth <= b.clientWidth; })()"), width
+        page.close()
+
+
 def test_ui_track_record_after_a_search(base_url, browser):
     page = _open(browser, base_url)
     _search(page)
