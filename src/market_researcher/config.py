@@ -40,13 +40,16 @@ BOX_MID = 45
 BOX_HIGH = 100
 
 # Revenue: reviews in these languages count at that country's price, all others at the US price. Only
-# languages that point to one much cheaper country; each costs one review request per game.
-LANGUAGE_COUNTRIES = {"turkish": "tr", "schinese": "cn", "russian": "ru", "brazilian": "br"}
+# languages that point to one much cheaper country; each costs one review request per game. European
+# languages stay out: their prices are close to the US one (#50, docs/measurements.md).
+LANGUAGE_COUNTRIES = {"turkish": "tr", "schinese": "cn", "russian": "ru", "brazilian": "br",
+                      "koreana": "kr", "japanese": "jp", "tchinese": "tw"}
 MIN_LANGUAGE_SHARE = 0.02  # a smaller share hardly moves the average price: not worth a price request
 
 # What Steam takes off before it pays out (boxmethod.estimate). VAT rates on top of the price before tax, from
 # Steam's table (partner.steamgames.com/doc/finance/taxfaq, Dec 30 2026); Brazil isn't in it: none collected.
-LANGUAGE_VAT = {"turkish": 0.20, "schinese": 0.06, "russian": 0.22, "brazilian": 0.0}
+LANGUAGE_VAT = {"turkish": 0.20, "schinese": 0.06, "russian": 0.22, "brazilian": 0.0,
+                "koreana": 0.10, "japanese": 0.10, "tchinese": 0.05}
 OTHER_TAX_SHARE = 0.085  # of the price, for all other reviews: GameDiscoverCo's average over a game's countries
 REFUND_SHARE = 0.10  # GameDiscoverCo's 2025 survey: median 9.5%, average 10.8%
 STEAM_CUTS = [(10_000_000, 0.30), (50_000_000, 0.25), (float("inf"), 0.20)]  # (revenue up to, Steam's share)

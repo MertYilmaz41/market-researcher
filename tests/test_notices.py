@@ -43,10 +43,10 @@ def test_filters_each_rule():
 
 
 def test_first_run_estimate_follows_the_review_api_pace():
-    assert notices.first_run_seconds_per_game(200) == 15.0  # 2 summary + 4 languages + 4 pages, 1.5 s apart
-    assert notices.first_run_seconds_per_game(300) == 21.0  # 150 + 150 per kind: 2 + 2 pages each
+    assert notices.first_run_seconds_per_game(200) == 19.5  # 2 summary + 7 languages + 4 pages, 1.5 s apart
+    assert notices.first_run_seconds_per_game(300) == 25.5  # 150 + 150 per kind: 2 + 2 pages each
     (n,) = notices.for_filters(100, 5, 70, 40, 400)
-    assert "about 14 min" in n.message  # 40 games x 21 s
+    assert "about 17 min" in n.message  # 40 games x 25.5 s
 
 
 # ---------- after a tag run ----------
