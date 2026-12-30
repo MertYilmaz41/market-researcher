@@ -19,8 +19,8 @@ from .models import Analysis, GameSummary, MiningResult
 from .market import MIN_TRACK_ENTRANTS
 from .pipeline import (TagResult, UnknownTag, analyze_game, regional_prices, rescore, review_sample,
                        run_markets, run_tag, tag_games, tag_label, verify_games)
-from .report import (money, percent, price_basis, rank, rating_source_text, recent_text, render, risk_label, score_text, severity,
-                     slug)
+from .report import (after_steam_text, money, percent, price_basis, rank, rating_source_text, recent_text, render,
+                     risk_label, score_text, severity, slug)
 
 app = typer.Typer(help="Find underserved Steam audiences (CodeMonkey's method).", no_args_is_help=True)
 cache_app = typer.Typer(help="Manage the local cache.")
@@ -417,6 +417,7 @@ def _print_analysis(a: Analysis) -> None:
                         units=num(est.units_mid), low=money(est.gross_low), high=money(est.gross_high)))
         if basis := price_basis(game):
             console.print(f"[dim]{basis}[/]")
+        console.print(after_steam_text(game))
     o = a.opportunity
     head = (_("Opportunity score: not measured") if o.score is None
             else _("Opportunity score: {score:.0f}/100", score=o.score))

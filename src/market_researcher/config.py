@@ -44,6 +44,13 @@ BOX_HIGH = 100
 LANGUAGE_COUNTRIES = {"turkish": "tr", "schinese": "cn", "russian": "ru", "brazilian": "br"}
 MIN_LANGUAGE_SHARE = 0.02  # a smaller share hardly moves the average price: not worth a price request
 
+# What Steam pays out of the gross (boxmethod.after_steam). VAT rates on top of the price before tax, from
+# Steam's table (partner.steamgames.com/doc/finance/taxfaq, Dec 30 2026); Brazil isn't in it: none collected.
+LANGUAGE_VAT = {"turkish": 0.20, "schinese": 0.06, "russian": 0.22, "brazilian": 0.0}
+OTHER_TAX_SHARE = 0.085  # of the price, for all other reviews: GameDiscoverCo's average over a game's countries
+REFUND_SHARE = 0.10  # GameDiscoverCo's 2025 survey: median 9.5%, average 10.8%
+STEAM_CUTS = [(10_000_000, 0.30), (50_000_000, 0.25), (float("inf"), 0.20)]  # (revenue up to, Steam's share)
+
 # Cache
 CACHE_DIR = Path.home() / ".cache" / "market-researcher"
 CACHE_DB = CACHE_DIR / "market_researcher.sqlite"

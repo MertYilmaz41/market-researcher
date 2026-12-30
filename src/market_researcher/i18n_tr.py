@@ -409,6 +409,8 @@ TR: dict[str, str] = {
         "Box Method: ~{units} satış (x45), gelir {low} - {high} (x30-x100)",
     "Revenue uses an average price of {average} ({parts}; the rest: US price {us})":
         "Gelir, ortalama {average} fiyatla hesaplandı ({parts}; kalanı ABD fiyatı {us})",
+    "Left after VAT, refunds and Steam's share: ~{mid} ({low} - {high}), before discounts and the publisher's share":
+        "KDV, iade ve Steam payından sonra kalan: ~{mid} ({low} - {high}); indirimler ve yayıncı payı düşülmedi",
     "{share} of reviews in {language}: {price}": "incelemelerin {share} kadarı {language}: {price}",
     "Turkish": "Türkçe",
     "Simplified Chinese": "Basitleştirilmiş Çince",

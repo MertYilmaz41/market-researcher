@@ -162,6 +162,7 @@ def game_json(a: Analysis) -> dict:
         price=g.base_price,
         price_basis=price_basis(g),
         box=box.model_dump(),
+        after_steam=dict(zip(("low", "mid", "high"), boxmethod.after_steam(g))),
         excluded=a.excluded,
         has_histogram=a.has_histogram,
         recent_reviews=recent,
