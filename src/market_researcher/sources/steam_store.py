@@ -156,6 +156,19 @@ def parse_review_summary(data: dict) -> tuple[int, int] | None:
     return (s.get("total_positive", 0), total) if total else None
 
 
+def _review_counts(http: HttpClient, appid: int, language: str = "all", **extra) -> tuple[int, int] | None:
+    query = {"appid": appid, "languages": [language], "review_type": 0, "filter": 0, "day_range": 0,
+             "purchase_type": "all", "num_per_page": 0, "cursor": "*", **extra}
+    data = http.get_json(REVIEWS_API, {"input_json": json.dumps(query, sort_keys=True)}, ttl=config.TTL_HISTOGRAM)
+    return parse_review_summary(data or {})
+
+
+def language_reviews(http: HttpClient, appid: int, language: str) -> int:
+    """How many of the game's reviews are written in the language (Steam's code, e.g. "turkish")."""
+    counts = _review_counts(http, appid, language)
+    return counts[1] if counts else 0
+
+
 def review_summary(http: HttpClient, appid: int) -> tuple[int, int, int] | None:
     """Steam's own numbers: (positive, total, total including off-topic periods).
 
@@ -163,16 +176,10 @@ def review_summary(http: HttpClient, appid: int) -> tuple[int, int, int] | None:
     off-topic review-bomb periods that Steam confirmed. The third count includes them: those
     reviewers mostly bought the game, so they still show demand. Without `languages: ["all"]` the
     summary is English-only, whatever `language` says."""
-    def summary(**extra) -> tuple[int, int] | None:
-        query = {"appid": appid, "languages": ["all"], "review_type": 0, "filter": 0, "day_range": 0,
-                 "purchase_type": "all", "num_per_page": 0, "cursor": "*", **extra}
-        data = http.get_json(REVIEWS_API, {"input_json": json.dumps(query, sort_keys=True)}, ttl=config.TTL_HISTOGRAM)
-        return parse_review_summary(data or {})
-
-    rated = summary()
+    rated = _review_counts(http, appid)
     if rated is None:
         return None
-    everything = summary(filter_offtopic_activity=0)
+    everything = _review_counts(http, appid, filter_offtopic_activity=0)
     return (*rated, max(rated[1], everything[1] if everything else 0))
 
 

@@ -20,7 +20,7 @@ from .models import Analysis
 Level = Literal["success", "info", "warning", "error"]
 
 TAG_EXAMPLES = "Job Simulator, Colony Sim, Management, Base Building, Life Sim, Farming Sim"
-SLOW_RUN_SECONDS = 180  # warn before a first run longer than this (a default 15-game run is ~2-3 min)
+SLOW_RUN_SECONDS = 240  # warn before a first run longer than this (a default 15-game run is just under 4 min)
 BROAD_TAG_GAMES = 1000
 FEW_CANDIDATES = 3
 # was 20 while fixability was in the score, then 12 until the dissatisfaction floor lifted scores (#7). Since #12
@@ -43,10 +43,10 @@ class Notice(BaseModel):
 
 def first_run_seconds_per_game(reviews: int) -> float:
     """Uncached cost of one game, set by Steam's review API (one request at a time, HOST_INTERVAL apart):
-    2 for the review summary, plus pages of 100 for the helpful and the newest halves of both samples
+    2 for the review summary and one per language priced apart (config.LANGUAGE_COUNTRIES), plus pages of 100 for the helpful and the newest halves of both samples
     (pipeline.review_sample). The other hosts run alongside it."""
     half = -(-(reviews - reviews // 2) // 100) + -(-(reviews // 2) // 100)
-    return (2 + 2 * half) * HOST_INTERVAL["api.steampowered.com"]
+    return (2 + len(config.LANGUAGE_COUNTRIES) + 2 * half) * HOST_INTERVAL["api.steampowered.com"]
 
 
 def for_filters(min_reviews: int, lo: float, hi: float, max_games: int, reviews: int) -> list[Notice]:

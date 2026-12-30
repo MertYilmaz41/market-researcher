@@ -453,3 +453,52 @@ def test_game_steamspy_doesnt_know_comes_from_steam(monkeypatch):
     assert (a.game.name, a.game.reviews, a.game.base_price) == ("Unharvest", 19, 6.99)
     monkeypatch.setattr(steam_store, "app_details", lambda http, appid: None)
     assert pipeline.analyze_game(None, 5138990) is None
+
+# --- regional prices in the revenue estimate (#45) ------------------------------------------------
+
+def _regional(monkeypatch, counts, prices):
+    from market_researcher.models import RegionalPrice
+
+    monkeypatch.setattr(steam_store, "language_reviews", lambda http, appid, language: counts.get(language, 0))
+    monkeypatch.setattr(steam_store, "regional_price", lambda http, appid, cc: prices[cc] and RegionalPrice(
+        country=cc, currency=prices[cc][0], initial_cents=prices[cc][1], final_cents=1))
+
+
+def _paid(**kw):
+    return _game(**{"positive": 900, "negative": 100, "initial_price_cents": 1499, "rating_source": "steam", **kw})
+
+
+def test_revenue_uses_regional_prices_by_review_language(monkeypatch):
+    # Anomaly President (Dec 2026): 82% Turkish reviews at $6.99, estimated at the US $14.99
+    from market_researcher import pipeline
+    from market_researcher.report import price_basis
+
+    monkeypatch.setattr(pipeline.exchange, "usd_rates", lambda http: ({"CNY": 6.0}, ""))
+    _regional(monkeypatch, {"turkish": 800, "schinese": 100, "russian": 19}, {"tr": ("USD", 699), "cn": ("CNY", 4800)})
+    g = pipeline.with_language_prices(None, _paid())  # 1.9% Russian: no price request (prices has no "ru")
+    assert [(p.language, p.share, p.usd) for p in g.language_prices] == [("turkish", 0.8, 6.99), ("schinese", 0.1, 8.0)]
+    assert g.box_price == pytest.approx(0.8 * 6.99 + 0.1 * 8 + 0.1 * 14.99) and g.base_price == 14.99
+    assert price_basis(g) == ("Revenue uses an average price of $7.89 (80% of reviews in Turkish: $6.99, "
+                              "10% of reviews in Simplified Chinese: $8.00; the rest: US price $14.99)")
+
+
+def test_revenue_keeps_the_us_price_without_regional_data(monkeypatch):
+    from market_researcher import pipeline
+    from market_researcher.report import price_basis
+
+    _regional(monkeypatch, {"turkish": 800}, {"tr": None})  # not sold there
+    g = pipeline.with_language_prices(None, _paid())
+    assert g.box_price == 14.99 and price_basis(g) == ""
+    _regional(monkeypatch, {"schinese": 800}, {"cn": ("CNY", 4800)})
+    monkeypatch.setattr(pipeline.exchange, "usd_rates", lambda http: ({}, ""))  # no rate for the currency
+    assert pipeline.with_language_prices(None, _paid()).box_price == 14.99
+
+    def down(*a):
+        raise RuntimeError("redirected")
+
+    monkeypatch.setattr(steam_store, "language_reviews", down)
+    assert pipeline.with_language_prices(None, _paid()).box_price == 14.99
+    # Not even asked: free games, and games whose review total isn't Steam's own
+    monkeypatch.setattr(steam_store, "language_reviews", lambda *a: pytest.fail("asked"))
+    pipeline.with_language_prices(None, _paid(initial_price_cents=0))
+    pipeline.with_language_prices(None, _paid(rating_source="histogram"))

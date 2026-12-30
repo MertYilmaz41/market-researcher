@@ -28,3 +28,11 @@ def no_store_tags(monkeypatch):
     from market_researcher.sources import steam_store
 
     monkeypatch.setattr(steam_store, "store_tags", lambda http, appid: [])
+
+
+@pytest.fixture(autouse=True)
+def no_language_reviews(monkeypatch):
+    """analyze_game counts reviews per language for the revenue; tests answer 0 unless they fake it."""
+    from market_researcher.sources import steam_store
+
+    monkeypatch.setattr(steam_store, "language_reviews", lambda http, appid, language: 0)

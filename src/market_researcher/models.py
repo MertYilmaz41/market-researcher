@@ -5,6 +5,14 @@ from pydantic import BaseModel, computed_field, model_validator
 from . import config
 
 
+class LanguagePrice(BaseModel):
+    """The share of a game's reviews in one language, and its undiscounted price where that's spoken."""
+
+    language: str  # Steam's code, a key of config.LANGUAGE_COUNTRIES
+    share: float  # 0-1, of all the game's reviews
+    usd: float
+
+
 class Game(BaseModel):
     appid: int
     name: str
@@ -27,6 +35,8 @@ class Game(BaseModel):
     # Reviews from off-topic (review-bomb) periods Steam leaves out of its rating: they count toward
     # demand and the Box Method (the reviewers bought the game), not toward % positive.
     offtopic_reviews: int = 0
+    # Biggest share first; only analyzed games (since #45), empty when every copy counts at the US price.
+    language_prices: list[LanguagePrice] = []
 
     @computed_field
     @property
@@ -44,6 +54,12 @@ class Game(BaseModel):
     def base_price(self) -> float:
         """Undiscounted price in USD (falls back to current price)."""
         return (self.initial_price_cents or self.price_cents) / 100
+
+    @property
+    def box_price(self) -> float:
+        """What the Box Method multiplies copies by: base_price, or for reviews in language_prices that
+        country's price, averaged by share."""
+        return self.base_price + sum(p.share * (p.usd - self.base_price) for p in self.language_prices)
 
     @property
     def store_url(self) -> str:

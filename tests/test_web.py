@@ -441,6 +441,18 @@ def test_running_job_reports_eta(client, monkeypatch):
 
 # --- shortlist ------------------------------------------------------------------------------------
 
+def test_game_json_prices_revenue_by_review_language():
+    from market_researcher.models import LanguagePrice
+
+    a = fake_result().analyses[0]
+    assert server.game_json(a)["price_basis"] == ""
+    before = server.game_json(a)["box"]["gross_mid"]
+    a.game.language_prices = [LanguagePrice(language="turkish", share=0.5, usd=0.0)]
+    g = server.game_json(a)
+    assert g["box"]["gross_mid"] == pytest.approx(before / 2) and "50% of reviews in Turkish" in g["price_basis"]
+    assert g["price"] == a.game.base_price
+
+
 def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
     monkeypatch.setattr(pipeline, "run_tag", lambda *a: fake_result())
     run_id = client.post("/api/tag-runs", json={"tags": ["Job Simulator"]}).json()["id"]

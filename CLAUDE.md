@@ -214,12 +214,13 @@ Review mining and Steam data stay English.
 - **All network access goes through `http.HttpClient.get_json`:** per-host throttling (`HOST_INTERVAL`, `URL_INTERVAL`), tenacity retries on 429/5xx (other 4xx fail fast; empty responses aren't cached), and the SQLite cache. One request in flight per host; different hosts run in parallel; `HttpClient` and `Cache` are thread-safe. Redirects raise instead of being followed, because Steam signals an unavailable endpoint by redirecting to its homepage. Steam's review API can be very slow, so it has a shorter timeout (`HOST_TIMEOUT`).
 - `cache.Cache`: `~/.cache/market-researcher/market_researcher.sqlite`, table `responses`, zlib-compressed JSON, WAL mode, TTLs in `config.py`. An older plain table `cache` in the same file is never read (an older installed copy sharing the file would fail on compressed rows) and is dropped by prune/clear. Expired rows stay until prune or clear; both VACUUM.
 - New data sources go in `sources/` as modules that take an `HttpClient`. Keep parsing separate from fetching (e.g. `steam_search.parse_search_page` is pure, so tests feed it inline HTML).
-- `notices.first_run_seconds_per_game` estimates a run's time from the review requests per game (~9 s at 200 reviews) and warns over `SLOW_RUN_SECONDS`.
+- `notices.first_run_seconds_per_game` estimates a run's time from the review requests per game (~15 s at 200 reviews) and warns over `SLOW_RUN_SECONDS`.
 - Tunable thresholds live in `config.py`: filters, Box Method multipliers (30/45/100), TTLs, User-Agent. Steam appdetails is cached 1 day (`TTL_STORE_DETAILS`, so `deep_discount` sees current sales); SteamSpy details 7 days.
 
 ### Game data
 
-- `Game.rating` is % positive (0–100). `Game.base_price` is the undiscounted USD price; the Box Method uses it.
+- `Game.rating` is % positive (0–100). `Game.base_price` is the undiscounted US price.
+- **Revenue price** (#45): the Box Method multiplies copies by `Game.box_price`. For analyzed games `pipeline.with_language_prices` counts reviews in `config.LANGUAGE_COUNTRIES` (Turkish, Simplified Chinese, Russian, Brazilian Portuguese; one review request each, +6 s per game the first time) and prices those with `MIN_LANGUAGE_SHARE` (2%)+ at that country's undiscounted price (`Game.language_prices`); the rest count at the US price. Falls back to `base_price` for free games, runs saved before it, a failed request, or a review total that isn't Steam's own. Search lists and tag markets still use the US price. `report.price_basis` says which prices were used (CLI, report, drawer). Still gross: no VAT, refunds, discounts or Steam's cut.
 - **Official review numbers:** search results use the store search's English-only counts; analyzed games get Steam's own via `pipeline.official_reviews` from `steam_store.review_summary` (GetAppReviews' `query_summary` with `languages: ["all"]`, which matches the store page's "All Reviews" and excludes confirmed review-bomb periods; without `languages` it is English-only). Fallback: histogram totals, then SteamSpy. The histogram also wins when the summary is under half its total (GetAppReviews can be wildly low). `Game.rating_source` and `steamspy_rating` record the choice (`report.rating_source_text`); SteamSpy can be far off.
 - A second call with `filter_offtopic_activity: 0` counts review-bomb periods too; the difference is `Game.offtopic_reviews`, which `Game.reviews` (demand, Box Method) includes but `Game.rating` doesn't.
 
@@ -248,7 +249,7 @@ Tests what `backtest.py` doesn't: the per-game score. For each game X with 100+ 
 
 ## Box Method check (`boxcheck.py`)
 
-`tests/fixtures/sales_disclosures.jsonl` holds developer- or publisher-reported unit sales with sources and the date each refers to (`as_of`). Add rows as disclosures turn up: units, not revenue; the date known to the month; `steam_only: false` when other stores are counted. The rules for changing the multiplier (B/C/D/E, split by `(appid // 10) % 2`, adopted only with 10%+ lower median error both ways and no fewer within 2x; the small-games rule E needs 8+ new small games) are fixed in `boxcheck.py`. None has been adopted: x45 stays. Gross is units x undiscounted price, not income.
+`tests/fixtures/sales_disclosures.jsonl` holds developer- or publisher-reported unit sales with sources and the date each refers to (`as_of`). Add rows as disclosures turn up: units, not revenue; the date known to the month; `steam_only: false` when other stores are counted. The rules for changing the multiplier (B/C/D/E, split by `(appid // 10) % 2`, adopted only with 10%+ lower median error both ways and no fewer within 2x; the small-games rule E needs 8+ new small games) are fixed in `boxcheck.py`. None has been adopted: x45 stays. Gross is units x undiscounted price, not income. The check compares units, so regional prices don't affect it.
 
 ## Installing and releasing
 

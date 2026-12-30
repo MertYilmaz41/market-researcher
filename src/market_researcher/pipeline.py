@@ -13,7 +13,7 @@ from .http import HttpClient, RetryableStatus
 from .i18n import _
 from .mining import mine
 from .discover import filter_candidates
-from .models import Analysis, AppDetails, Game, GameSummary, HistPoint, OpportunitySummary, Review
+from .models import Analysis, AppDetails, Game, GameSummary, HistPoint, LanguagePrice, OpportunitySummary, Review
 from .notices import NoReviewNumbers, Notice, friendly_error
 from .sources import exchange, steam_search, steam_store, steamspy
 
@@ -120,6 +120,29 @@ def with_store_tags(http: HttpClient, game: Game) -> Game:
     return game.model_copy(update={"tags": dict.fromkeys(tags, 0)})
 
 
+def with_language_prices(http: HttpClient, game: Game) -> Game:
+    """The regional prices the Box Method uses, by review language (#45: Anomaly President, 82% Turkish
+    reviews at $6.99, was estimated at the US $14.99). Without Steam's own review total there is nothing to
+    take shares of; then, for free games and when a request fails, every copy counts at the US price."""
+    if not game.base_price or game.rating_source != "steam":
+        return game
+    prices = []
+    try:
+        for language, country in config.LANGUAGE_COUNTRIES.items():
+            share = steam_store.language_reviews(http, game.appid, language) / (game.positive + game.negative)
+            if share < config.MIN_LANGUAGE_SHARE:
+                continue
+            price = steam_store.regional_price(http, game.appid, country)
+            if price is None:  # not sold there
+                continue
+            rate = 1.0 if price.currency == "USD" else exchange.usd_rates(http)[0].get(price.currency)
+            if rate:
+                prices.append(LanguagePrice(language=language, share=share, usd=price.initial_cents / 100 / rate))
+    except (RuntimeError, httpx.HTTPError, RetryableStatus):
+        return game
+    return game.model_copy(update={"language_prices": sorted(prices, key=lambda p: -p.share)})
+
+
 # progress(stage, done, total) while one game is analyzed: "details" (store data, histogram, review
 # numbers), then "reviews" with the review texts fetched so far out of about 2 x review_limit.
 Progress = Callable[[str, int, int], None]
@@ -140,6 +163,7 @@ def analyze_game(http: HttpClient, appid: int, review_limit: int = 300,
     game = with_store_tags(http, game)
     hist = steam_store.review_histogram(http, appid)
     game = official_reviews(http, game, hist)
+    game = with_language_prices(http, game)
 
     mining, review_error = None, None
     fetch_errors = (RuntimeError, httpx.HTTPError, RetryableStatus)

@@ -39,6 +39,11 @@ BOX_LOW = 30
 BOX_MID = 45
 BOX_HIGH = 100
 
+# Revenue: reviews in these languages count at that country's price, all others at the US price. Only
+# languages that point to one much cheaper country; each costs one review request per game.
+LANGUAGE_COUNTRIES = {"turkish": "tr", "schinese": "cn", "russian": "ru", "brazilian": "br"}
+MIN_LANGUAGE_SHARE = 0.02  # a smaller share hardly moves the average price: not worth a price request
+
 # Cache
 CACHE_DIR = Path.home() / ".cache" / "market-researcher"
 CACHE_DB = CACHE_DIR / "market_researcher.sqlite"
