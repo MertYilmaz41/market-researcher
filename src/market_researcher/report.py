@@ -71,7 +71,21 @@ def severity(level: str) -> str:
 
 
 def box(a: Analysis):
-    return boxmethod.estimate(a.game.reviews, a.game.base_price)
+    return boxmethod.estimate(a.game.reviews, a.game.box_price)
+
+
+LANGUAGE_NAMES = {"turkish": N_("Turkish"), "schinese": N_("Simplified Chinese"), "russian": N_("Russian"),
+                  "brazilian": N_("Brazilian Portuguese")}
+
+
+def price_basis(game: Game) -> str:
+    """Which prices the revenue estimate uses; "" when every copy counts at the US price."""
+    if not game.language_prices:
+        return ""
+    parts = [_("{share} of reviews in {language}: {price}", share=pct(p.share), language=_(LANGUAGE_NAMES[p.language]),
+               price=fmt_price(p.usd)) for p in game.language_prices]
+    return _("Revenue uses an average price of {average} ({parts}; the rest: US price {us})",
+             average=fmt_price(game.box_price), parts=", ".join(parts), us=fmt_price(game.base_price))
 
 
 def gross(a: Analysis) -> str:
@@ -204,6 +218,7 @@ def render(
         peers_text=scoring.peers_text,
         box=box,
         gross=gross,
+        price_basis=price_basis,
         top_complaint=top_complaint,
         risk_codes=risk_codes,
         recent_text=recent_text,

@@ -95,6 +95,8 @@ Method in `CLAUDE.md`; report `reports/game-backtest.md`. 72,957 rated games, 27
 - **Literature:** GameDiscoverCo and Gamalytic (2023) give ~93 sales per review in 2013 and ~32 in 2023. Steam's review prompt from 2019 halved the ratio. Heavy discounting raises it (40-57). Their figures are mostly Gamalytic's own estimates, so they are no independent check.
 - **Gross is not income:** gross = units x undiscounted price. Escape Simulator took ~$10 a unit against a $14.99 list price, before Steam's cut, refunds and taxes.
 
+- **US price for every copy (Dec 2026, #45):** Anomaly President has 1,535 reviews: 82% Turkish ($6.99 there), 5% Simplified Chinese ($7.18), 10% English. At the US $14.99, x45 gave $1.04M; by review language the average price is $8.04 and the estimate $555k. Its developer reportedly kept about $90k (said by the user, no public source found), after VAT, refunds, discounts, Steam's cut and two publishers' shares, none of which the estimate takes off. Review language is only a stand-in for the buyer's country.
+
 ## Steam endpoint timings
 
 - Steam's review API is sometimes very slow: 20-90+ s per page.
