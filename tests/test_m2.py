@@ -468,6 +468,23 @@ def _paid(**kw):
     return _game(**{"positive": 900, "negative": 100, "initial_price_cents": 1499, "rating_source": "steam", **kw})
 
 
+def test_every_language_priced_apart_has_a_vat_rate_and_a_name():
+    from market_researcher import config
+    from market_researcher.report import LANGUAGE_NAMES
+
+    assert set(config.LANGUAGE_COUNTRIES) == set(config.LANGUAGE_VAT) == set(LANGUAGE_NAMES)
+
+
+def test_korean_reviews_count_at_the_korean_price(monkeypatch):  # Disaster Band: 26% Korean (#50)
+    from market_researcher import pipeline
+    from market_researcher.report import price_basis
+
+    _regional(monkeypatch, {"koreana": 300}, {"kr": ("USD", 500)})
+    g = pipeline.with_language_prices(None, _paid())
+    assert [(p.language, p.share, p.usd) for p in g.language_prices] == [("koreana", 0.3, 5.0)]
+    assert "30% of reviews in Korean: $5.00" in price_basis(g)
+
+
 def test_revenue_uses_regional_prices_by_review_language(monkeypatch):
     # Anomaly President (Dec 2026): 82% Turkish reviews at $6.99, estimated at the US $14.99
     from market_researcher import pipeline

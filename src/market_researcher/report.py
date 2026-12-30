@@ -75,7 +75,8 @@ def box(a: Analysis):
 
 
 LANGUAGE_NAMES = {"turkish": N_("Turkish"), "schinese": N_("Simplified Chinese"), "russian": N_("Russian"),
-                  "brazilian": N_("Brazilian Portuguese")}
+                  "brazilian": N_("Brazilian Portuguese"), "koreana": N_("Korean"), "japanese": N_("Japanese"),
+                  "tchinese": N_("Traditional Chinese")}
 
 
 def price_basis(game: Game) -> str:

@@ -96,6 +96,16 @@ Method in `CLAUDE.md`; report `reports/game-backtest.md`. 72,957 rated games, 27
 - **Gross is not income:** gross = units x undiscounted price. Escape Simulator took ~$10 a unit against a $14.99 list price, before Steam's cut, refunds and taxes.
 
 - **US price for every copy (Dec 2026, #45):** Anomaly President has 1,535 reviews: 82% Turkish ($6.99 there), 5% Simplified Chinese ($7.18), 10% English. At the US $14.99, x45 gave $1.04M; by review language the average price is $8.04 and the estimate $555k. Its developer reportedly kept about $90k (said by the user, no public source found), after VAT, refunds, discounts, Steam's cut and two publishers' shares, none of which that gross estimate takes off. After VAT, 10% refunds and Steam's 30% (`boxmethod.estimate`, #46, #48) about $300k is left at x45 and $200k at x30; discounts, the publishers' shares and a multiplier under x45 would have to explain the rest, and which of them does isn't known. Review language is only a stand-in for the buyer's country.
+- **Which languages to price apart (Dec 30 2026, #50):** the average full price from the priced languages against the one from all 29 review languages at their own countries' prices, on 34 paid games with 100+ reviews (24 random with seed 45, 10 from a shortlist). Errors on the random games / the shortlist:
+
+  | Languages priced apart | Median | Mean | Largest | Within 5% |
+  |---|---|---|---|---|
+  | none (US price only) | 15.6% / 10.1% | - | 74.5% / 21.5% | - |
+  | Turkish, Simplified Chinese, Russian, Brazilian | 2.8% / 1.3% | 4.5% / 1.9% | 27.3% / 7.6% | 18 of 24 / 9 of 10 |
+  | + Korean, Japanese, Traditional Chinese (used) | 1.5% / 1.1% | 2.3% / 1.3% | 10.3% / 4.2% | 21 of 24 / 10 of 10 |
+  | + Polish and the euro languages | 2.0% / 1.5% | 2.0% / 1.6% | 4.4% / 2.5% | 24 of 24 / 10 of 10 |
+
+  With the first four the price was too high in 29 of 34 games. Median price against the US one: Traditional Chinese 0.60, Japanese 0.71, Korean 0.82, Polish 0.98, euro 1.04. The languages were picked on the same random games, so expect a little less on new ones. The reference counts every English review at the US price, wherever its writer bought the game.
 
 ## Steam endpoint timings
 

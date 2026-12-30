@@ -203,7 +203,7 @@ So read the unmet share as a **filter for exploring**: it narrows thousands of t
 ## Limitations
 
 - **The unmet share is not a proven predictor:** see [above](#is-the-method-proven-a-tool-for-exploring-not-a-forecast).
-- **Revenue is a rough estimate:** what is left after VAT, refunds and Steam's cut, before discounts, the publisher's share and income tax. Reviews in Turkish, Chinese, Russian and Brazilian Portuguese count at that region's price. Against 23 games whose developers disclosed their sales, reviews × 45 was within 1.5× of the real number of copies for 57% of them and within 2× for 61% (`python -m market_researcher.boxcheck`).
+- **Revenue is a rough estimate:** what is left after VAT, refunds and Steam's cut, before discounts, the publisher's share and income tax. Reviews in Turkish, Chinese, Russian, Brazilian Portuguese, Korean and Japanese count at that region's price. Against 23 games whose developers disclosed their sales, reviews × 45 was within 1.5× of the real number of copies for 57% of them and within 2× for 61% (`python -m market_researcher.boxcheck`).
 - **Review mining is keyword-based and English-only.** On hand-labeled reviews from games it was never tuned on, it finds 64% of complaints, and 80% of what it reports is right. Read the quotes, not just the percentages.
 - **No price history:** only the current price is checked for deep discounts.
 - **Search results count English reviews only** (Steam's store search shows those) until a game is analyzed; analyzed games use all languages.
