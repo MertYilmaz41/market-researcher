@@ -259,9 +259,10 @@ TR: dict[str, str] = {
     "{n:,} ({share:.0%})": "{n:,} ({share:.0%})",
     ", {rating:.0f}% positive": ", %{rating:.0f} olumlu",
     "{games:,} games, {demand:,} with demand, {under:,} underserved, {well:,} well served "
-    "(unmet share {gap:.0%}), {gross} underserved revenue":
+    "(unmet share {gap:.0%})":
         "{games:,} oyun, {demand:,} talep gören, {under:,} karşılanmamış, {well:,} iyi karşılanmış "
-        "(karşılanmama oranı {gap:.0%}), karşılanmamışların geliri {gross}",
+        "(karşılanmama oranı {gap:.0%})",
+    ", {revenue} underserved revenue": ", karşılanmamışların geliri {revenue}",
     ", median price {median} (middle half {lo}-{hi}": ", medyan fiyat {median} (ortadaki yarı {lo}-{hi}",
     "; well served {price}": "; iyi karşılanmışlar {price}",
 
@@ -370,10 +371,10 @@ TR: dict[str, str] = {
     "Est. units (x45)": "Tahmini satış (x45)",
     "Est. revenue (x30-x100)": "Tahmini gelir (x30-x100)",
     "unlisted": "mağazada yok",
-    "Bold review counts = 500+ (ideal demand). Gross uses the undiscounted price, "
-    "before Steam's cut, regional pricing and discounts.":
-        "Kalın inceleme sayıları = 500+ (ideal talep). Brüt gelir indirimsiz fiyatla hesaplanır; "
-        "Steam payı, bölgesel fiyatlar ve indirimler düşülmemiştir.",
+    "Bold review counts = 500+ (ideal demand). Revenue is at the US price, after VAT, refunds "
+    "and Steam's share, before discounts and the publisher's share.":
+        "Kalın inceleme sayıları = 500+ (ideal talep). Gelir ABD fiyatıyla hesaplanır; "
+        "KDV, iade ve Steam payı düşülmüş, indirimler ve yayıncı payı düşülmemiştir.",
     "Excluded non-games: {names}": "Oyun olmadığı için çıkarılanlar: {names}",
     "Next: mr analyze <AppID>, or mr report --tag ...": "Sonraki adım: mr analyze <AppID> ya da mr report --tag ...",
     "Fetching SteamSpy, Steam store data and reviews...": "SteamSpy, Steam mağaza verileri ve incelemeler alınıyor...",
@@ -405,12 +406,10 @@ TR: dict[str, str] = {
     "Reviews in the last 12 months: {recent}": "Son 12 aydaki incelemeler: {recent}",
     "Released: {date}   Categories: {categories}": "Çıkış: {date}   Kategoriler: {categories}",
     "Top tags: {tags}": "Öne çıkan etiketler: {tags}",
-    "Box Method: ~{units} units (x45), revenue {low} - {high} (x30-x100)":
-        "Box Method: ~{units} satış (x45), gelir {low} - {high} (x30-x100)",
+    "Box Method: ~{units} units (x45), revenue {low} - {high} (x30-x100) after VAT, refunds and Steam's share":
+        "Box Method: ~{units} satış (x45), KDV, iade ve Steam payından sonra gelir {low} - {high} (x30-x100)",
     "Revenue uses an average price of {average} ({parts}; the rest: US price {us})":
         "Gelir, ortalama {average} fiyatla hesaplandı ({parts}; kalanı ABD fiyatı {us})",
-    "Left after VAT, refunds and Steam's share: ~{mid} ({low} - {high}), before discounts and the publisher's share":
-        "KDV, iade ve Steam payından sonra kalan: ~{mid} ({low} - {high}); indirimler ve yayıncı payı düşülmedi",
     "{share} of reviews in {language}: {price}": "incelemelerin {share} kadarı {language}: {price}",
     "Turkish": "Türkçe",
     "Simplified Chinese": "Basitleştirilmiş Çince",
@@ -448,8 +447,8 @@ TR: dict[str, str] = {
     "Steam store": "Steam mağazası",
     "Released {date}": "Çıkış {date}",
     "Demand:": "Talep:",
-    "{n} reviews, {owners} owners (SteamSpy). Box Method: ~{units} units, {low} - {high} gross at {price}.":
-        "{n} inceleme, {owners} sahip (SteamSpy). Box Method: ~{units} satış, {price} fiyatla {low} - {high} brüt.",
+    "{n} reviews, {owners} owners (SteamSpy). Box Method: ~{units} units at {price}, revenue {low} - {high} after VAT, refunds and Steam's share.":
+        "{n} inceleme, {owners} sahip (SteamSpy). Box Method: {price} fiyatla ~{units} satış, KDV, iade ve Steam payından sonra gelir {low} - {high}.",
     "Recent demand:": "Yakın dönem talebi:",
     "{recent} of its reviews came in the last 12 months.": "İncelemelerinin {recent} kadarı son 12 ayda geldi.",
     "Satisfaction:": "Memnuniyet:",

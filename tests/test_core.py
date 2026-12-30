@@ -12,28 +12,22 @@ SAMPLE = {
 }
 
 
-def test_box_method_guide_examples():
-    # Guide: 100 reviews x 45 = 4,500 units -> $45k at $10; 900 reviews -> $405k
-    assert boxmethod.estimate(100, 10).units_mid == 4_500
-    assert boxmethod.estimate(100, 10).gross_mid == 45_000
-    assert boxmethod.estimate(900, 10).gross_mid == 405_000
-    est = boxmethod.estimate(100, 10)
-    assert (est.gross_low, est.gross_high) == (30_000, 100_000)
-
-
-def test_after_steam_takes_off_vat_refunds_and_steams_share():
+def test_box_method_units_and_revenue_after_steam():
     from market_researcher.models import Game, LanguagePrice
 
     g = Game(appid=1, name="G", positive=90, negative=10, initial_price_cents=1000)
+    est = boxmethod.estimate(g)
+    assert (est.units_low, est.units_mid, est.units_high) == (3_000, 4_500, 10_000)
     # 8.5% tax, 10% refunds, 30% to Steam
-    assert boxmethod.after_steam(g) == pytest.approx(tuple(n * 10 * 0.915 * 0.9 * 0.7 for n in (3000, 4500, 10000)))
+    assert (est.revenue_low, est.revenue_mid, est.revenue_high) == pytest.approx(
+        tuple(n * 10 * 0.915 * 0.9 * 0.7 for n in (3000, 4500, 10000)))
     g.language_prices = [LanguagePrice(language="turkish", share=0.5, usd=6), LanguagePrice(language="brazilian", share=0.5, usd=5)]
-    assert boxmethod.after_steam(g)[1] == pytest.approx(4500 * (0.5 * 5 + 0.5 * 5) * 0.9 * 0.7)  # $6 is $5 + 20% VAT; Brazil has none
+    assert boxmethod.estimate(g).revenue_mid == pytest.approx(4500 * 5 * 0.9 * 0.7)  # $6 is $5 + 20% VAT; Brazil has none
     # Above $10M Steam takes 25%, above $50M 20%, each on its own part
     g = Game(appid=1, name="G", positive=1_000_000, negative=0, initial_price_cents=1000)
-    revenue = 45_000_000 * 10 * 0.915 * 0.9
-    assert boxmethod.after_steam(g)[1] == pytest.approx(7e6 + 30e6 + (revenue - 50e6) * 0.8)
-    assert boxmethod.after_steam(Game(appid=1, name="Free", positive=5, negative=0)) == (0, 0, 0)
+    sales = 45_000_000 * 10 * 0.915 * 0.9
+    assert boxmethod.estimate(g).revenue_mid == pytest.approx(7e6 + 30e6 + (sales - 50e6) * 0.8)
+    assert boxmethod.estimate(Game(appid=1, name="Free", positive=5, negative=0)).revenue_high == 0
 
 
 def test_parse_and_filter():

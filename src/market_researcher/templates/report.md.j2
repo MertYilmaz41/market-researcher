@@ -30,7 +30,7 @@
 | # | {{ _("Game") }} | {{ _("Score") }} | {{ _("Reviews") }} | {{ _("% Pos") }} | {{ _("Est. revenue (x45)") }} | {{ _("Top complaint") }} | {{ _("Risks") }} |
 |--:|---|--:|--:|--:|--:|---|---|
 {% for a in ranked -%}
-| {{ loop.index }} | [{{ a.game.name|md }}](#{{ a.game.appid }}) | **{{ score_text(a) }}** | {{ num(a.game.reviews) }} | {{ percent(a.game.rating) }}{% if a.opportunity.effective_rating|round != a.game.rating|round %} {{ _("({rating} without review bombs)", rating=percent(a.opportunity.effective_rating)) }}{% endif %} | {{ gross(a) }} | {{ complaint_text(a)|md }} | {{ risk_names(a)|md }} |
+| {{ loop.index }} | [{{ a.game.name|md }}](#{{ a.game.appid }}) | **{{ score_text(a) }}** | {{ num(a.game.reviews) }} | {{ percent(a.game.rating) }}{% if a.opportunity.effective_rating|round != a.game.rating|round %} {{ _("({rating} without review bombs)", rating=percent(a.opportunity.effective_rating)) }}{% endif %} | {{ revenue(a) }} | {{ complaint_text(a)|md }} | {{ risk_names(a)|md }} |
 {% endfor %}
 
 {% for a in ranked %}
@@ -41,7 +41,7 @@
 
 [{{ _("Steam store") }}]({{ a.game.store_url }}) · AppID {{ a.game.appid }}{% if a.details %} · {{ _("Released {date}", date=a.details.release_date) }}{% endif %} · {{ a.game.developer|md }}
 
-- **{{ _("Demand:") }}** {{ _("{n} reviews, {owners} owners (SteamSpy). Box Method: ~{units} units, {low} - {high} gross at {price}.", n=num(a.game.reviews), owners=a.game.owners, units=num(box(a).units_mid), low=money(box(a).gross_low), high=money(box(a).gross_high), price=fmt_price(a.game.box_price)) }}{% if price_basis(a.game) %} {{ price_basis(a.game) }}.{% endif %}{% if a.game.base_price %} {{ after_steam_text(a.game) }}.{% endif %}
+- **{{ _("Demand:") }}** {{ _("{n} reviews, {owners} owners (SteamSpy). Box Method: ~{units} units at {price}, revenue {low} - {high} after VAT, refunds and Steam's share.", n=num(a.game.reviews), owners=a.game.owners, units=num(box(a).units_mid), low=money(box(a).revenue_low), high=money(box(a).revenue_high), price=fmt_price(a.game.box_price)) }}{% if price_basis(a.game) %} {{ price_basis(a.game) }}.{% endif %}
 - **{{ _("Recent demand:") }}** {{ _("{recent} of its reviews came in the last 12 months.", recent=recent_text(a)) }}
 - **{{ _("Satisfaction:") }}** {{ _("{rating} positive", rating=percent(a.game.rating)) }}{% if a.opportunity.effective_rating|round != a.game.rating|round %}{{ _(", {rating} with review bombs removed", rating=percent(a.opportunity.effective_rating)) }}{% endif %} ({{ rating_source_text(a.game) }}).
 - **{{ _("Similar games:") }}** {{ peers_text(a.opportunity.peers)|md }}{% if a.opportunity.penalty %}{{ _(" Penalty -{points} ({names}).", points=a.opportunity.penalty|int, names=a.opportunity.penalized|map("risk_label")|join(", ")) }}{% endif %}

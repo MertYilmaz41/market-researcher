@@ -97,11 +97,11 @@ export function createMap2d(container, { onSelect, describe, axes }) {
 
     // Bubble size by revenue, relative within this result.
     // Free-to-play games have no Box Method revenue: smallest bubble, and left out of the scale.
-    const grosses = games.map((g) => Math.log10(Math.max(1, g.box.gross_mid)));
-    const priced = grosses.filter((_, i) => games[i].price > 0);
+    const revenues = games.map((g) => Math.log10(Math.max(1, g.box.revenue_mid)));
+    const priced = revenues.filter((_, i) => games[i].price > 0);
     const lo = Math.min(...priced), hi = Math.max(...priced);
     const unit = Math.min(w, h) / 100;
-    const size = (i) => (games[i].price > 0 ? (hi > lo ? (grosses[i] - lo) / (hi - lo) : 0.5) : 0);
+    const size = (i) => (games[i].price > 0 ? (hi > lo ? (revenues[i] - lo) / (hi - lo) : 0.5) : 0);
     const items = games.map((g, i) => ({ g, r: (1.6 + 3.6 * size(i)) * unit }));
     const best = new Set([...games].sort((a, b) => (b.opportunity.score ?? -1) - (a.opportunity.score ?? -1)).slice(0, NAMED).map((g) => g.game.appid));
     items.sort((a, b) => b.r - a.r); // big ones first, so small ones stay clickable on top

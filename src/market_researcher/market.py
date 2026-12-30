@@ -23,8 +23,9 @@ class MarketStats(BaseModel):
     n_underserved: int  # demand games inside the lo-hi % positive range
     n_well_served: int  # demand games at >= WELL_SERVED_RATING % positive
     median_rating: float  # % positive of the median demand game (0 if none)
-    underserved_gross: float  # Box Method x45 gross of the underserved games, USD
     gap: float  # n_underserved / (n_underserved + n_well_served); 0 if both are 0
+    # Box Method x45 revenue of the underserved games, USD. None in runs saved before #48 (they kept the gross).
+    underserved_revenue: float | None = None
     # What the paid games with demand cost (undiscounted, USD): the price range a new game for this
     # audience would sit in. Today's list price, so old games that were cut since pull it down.
     # None with fewer than MIN_PRICED paid games, and in runs saved before these fields existed.
@@ -50,7 +51,7 @@ def market_stats(games: list[Game], min_reviews: int, lo: float, hi: float) -> M
         n_underserved=len(under),
         n_well_served=len(well),
         median_rating=median(g.rating for g in demand) if demand else 0.0,
-        underserved_gross=sum(boxmethod.estimate(g.reviews, g.base_price).gross_mid for g in under),
+        underserved_revenue=sum(boxmethod.estimate(g).revenue_mid for g in under),
         gap=len(under) / pair if pair else 0.0,
         n_priced=len(prices),
         price_median=median(prices) if enough else None,
@@ -62,9 +63,12 @@ def market_stats(games: list[Game], min_reviews: int, lo: float, hi: float) -> M
 
 def summary(m: MarketStats) -> str:
     """One line for the CLI and the report (no symbols outside cp1254: the Windows console)."""
-    return _("{games:,} games, {demand:,} with demand, {under:,} underserved, {well:,} well served "
-             "(unmet share {gap:.0%}), {gross} underserved revenue", games=m.n_games, demand=m.n_demand,
-             under=m.n_underserved, well=m.n_well_served, gap=m.gap, gross=money(m.underserved_gross)) + price_text(m)
+    text = _("{games:,} games, {demand:,} with demand, {under:,} underserved, {well:,} well served "
+             "(unmet share {gap:.0%})", games=m.n_games, demand=m.n_demand,
+             under=m.n_underserved, well=m.n_well_served, gap=m.gap)
+    if m.underserved_revenue is not None:
+        text += _(", {revenue} underserved revenue", revenue=money(m.underserved_revenue))
+    return text + price_text(m)
 
 
 def price_text(m: MarketStats) -> str:

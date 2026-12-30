@@ -74,7 +74,7 @@ def test_tag_run_ranks_and_serializes(client, monkeypatch):
     res = job["result"]
     assert [g["game"]["name"] for g in res["games"]] == ["Best Sim", "Other"]  # ranked, DLC excluded
     g = res["games"][0]
-    assert g["store_url"].endswith("/app/1/") and g["box"]["gross_mid"] > 0
+    assert g["store_url"].endswith("/app/1/") and g["box"]["revenue_mid"] > 0
     assert g["mining"]["categories"][0]["code"] == "bugs" and g["has_histogram"] is True
     assert [p["label"] for p in g["score_explained"]["parts"]] == ["Similar games' hits", "Demand", "Dissatisfaction",
                                                                    "Fixability"]
@@ -218,7 +218,7 @@ def test_market_run(client, monkeypatch):
     from market_researcher.market import MarketStats, TagMarket
 
     stats = MarketStats(n_games=40, n_demand=10, n_underserved=4, n_well_served=2, median_rating=66,
-                        underserved_gross=1e6, gap=4 / 6)
+                        underserved_revenue=1e6, gap=4 / 6)
 
     def fake(http, min_reviews, lo, hi, step):
         step("Reading tag Hot", 1, 2)
@@ -446,12 +446,11 @@ def test_game_json_prices_revenue_by_review_language():
 
     a = fake_result().analyses[0]
     assert server.game_json(a)["price_basis"] == ""
-    before = server.game_json(a)["box"]["gross_mid"]
+    before = server.game_json(a)["box"]["revenue_mid"]
     a.game.language_prices = [LanguagePrice(language="turkish", share=0.5, usd=0.0)]
     g = server.game_json(a)
-    assert g["box"]["gross_mid"] == pytest.approx(before / 2) and "50% of reviews in Turkish" in g["price_basis"]
+    assert g["box"]["revenue_mid"] == pytest.approx(before / 2) and "50% of reviews in Turkish" in g["price_basis"]
     assert g["price"] == a.game.base_price
-    assert 0 < g["after_steam"]["low"] < g["after_steam"]["mid"] < g["after_steam"]["high"] < g["box"]["gross_high"]
 
 
 def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
@@ -464,8 +463,8 @@ def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
     assert [(g["appid"], g["name"], g["score"], g["source"], g["note"]) for g in games] == [
         (1, "Best Sim", 60, "Job Simulator", "")]
     a = fake_result().analyses[0]
-    revenue = boxmethod.estimate(a.game.reviews, a.game.base_price).gross_mid
-    assert games[0]["revenue"] == revenue > 0
+    revenue = boxmethod.estimate(a.game).revenue_mid
+    assert games[0]["net_revenue"] == revenue > 0
     assert client.put("/api/shortlist/1", json={"note": "  great idea  "}).json()["games"][0]["note"] == "great idea"
 
     csv = client.get("/api/shortlist.csv")
@@ -477,28 +476,28 @@ def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
     monkeypatch.setattr(server, "_jobs", {})  # restart: the shortlist is in the runs DB
     assert client.get("/api/shortlist").json()["games"][0]["note"] == "great idea"
 
-    # Starred before snapshots kept the revenue: filled once from the saved run, the note stays.
-    old = {k: v for k, v in server._runs.shortlist()[0].items() if k not in ("appid", "added", "note", "revenue")}
-    server._runs.star(1, old)
-    assert "revenue" not in server._runs.shortlist()[0]
+    # Starred before snapshots kept today's revenue: filled once from the saved run, the note stays.
+    old = {k: v for k, v in server._runs.shortlist()[0].items() if k not in ("appid", "added", "note", "net_revenue")}
+    server._runs.star(1, {**old, "revenue": 123.0})  # the gross, as saved before #48
+    assert "net_revenue" not in server._runs.shortlist()[0]
     g = client.get("/api/shortlist").json()["games"][0]
-    assert (g["revenue"], g["note"]) == (revenue, "great idea")
-    assert server._runs.shortlist()[0]["revenue"] == revenue
+    assert (g["net_revenue"], g["note"]) == (revenue, "great idea")
+    assert server._runs.shortlist()[0]["net_revenue"] == revenue and "revenue" not in server._runs.shortlist()[0]
     # Its run is gone, or it was starred by AppID: the snapshot's reviews x Steam's price.
     from market_researcher.models import AppDetails
     from market_researcher.sources import steam_store
     store = {"d": None}
     monkeypatch.setattr(steam_store, "app_details", lambda http, appid: store["d"])
     server._runs.star(1, {**old, "run_id": "gone"})
-    assert client.get("/api/shortlist").json()["games"][0]["revenue"] is None  # no price: not saved, tried again
+    assert client.get("/api/shortlist").json()["games"][0]["net_revenue"] is None  # no price: not saved, tried again
     store["d"] = AppDetails(appid=1, type="game", name="Best Sim", price_initial_cents=1999)
-    expected = boxmethod.estimate(old["reviews"], 19.99).gross_mid
-    assert client.get("/api/shortlist").json()["games"][0]["revenue"] == expected
-    assert server._runs.shortlist()[0]["revenue"] == expected
+    expected = boxmethod.estimate(a.game.model_copy(update={"initial_price_cents": 1999})).revenue_mid
+    assert client.get("/api/shortlist").json()["games"][0]["net_revenue"] == expected
+    assert server._runs.shortlist()[0]["net_revenue"] == expected
     server._runs.star(1, {**old, "run_id": None, "source": "AppID"})
     store["d"] = AppDetails(appid=1, type="game", name="Best Sim", is_free=True)
-    assert client.get("/api/shortlist").json()["games"][0]["revenue"] == 0  # F2P
-    server._runs.star(1, {**old, "revenue": revenue})
+    assert client.get("/api/shortlist").json()["games"][0]["net_revenue"] == 0  # F2P
+    server._runs.star(1, {**old, "net_revenue": revenue})
 
     assert client.delete("/api/shortlist/1").json() == {"games": []}
     assert client.delete("/api/shortlist/1").status_code == 404
@@ -522,7 +521,7 @@ def test_shortlist_compare(client, monkeypatch, run_store):
     games = client.get("/api/shortlist/compare?appid=2&appid=1&appid=777").json()["games"]
     assert [(g["game"]["name"], g["source"]) for g in games] == [
         ("Other", "Job Simulator"), ("Best Sim", "Job Simulator"), ("Lone Game", "AppID")]
-    assert games[1]["opportunity"]["score"] == 60 and games[1]["box"]["gross_mid"] > 0
+    assert games[1]["opportunity"]["score"] == 60 and games[1]["box"]["revenue_mid"] > 0
     assert games[1]["mining"]["categories"] and "penalties" in games[1]["score_explained"]
 
     # The run is gone: the game is analyzed again.
@@ -606,7 +605,7 @@ def test_running_search_lists_its_games_and_warns_once_when_reviews_stall(client
     assert set(games) == {1, 2, 3} and "slow" not in job
     assert (games[1]["stage"], games[1]["done"], games[1]["total"]) == ("reviews", 100, 400)
     assert games[2]["stage"] == "failed" and games[1]["revenue"] is None
-    assert games[3]["revenue"] == best.game.reviews * server.config.BOX_MID * best.game.base_price > 0
+    assert games[3]["revenue"] == boxmethod.estimate(best.game).revenue_mid > 0
     clock[0] += server.SLOW_REVIEW_SECONDS
     job = client.get(f"/api/tag-runs/{run_id}").json()
     assert job["slow"]["title"] == "Steam's review service is slow"

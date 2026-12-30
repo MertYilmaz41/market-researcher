@@ -22,12 +22,12 @@ def test_market_stats_counts_each_group():
     assert (m.n_games, m.n_demand, m.n_underserved, m.n_well_served) == (5, 4, 2, 1)
     assert m.gap == 2 / 3
     assert m.median_rating == 67.5  # of 40, 60, 75, 90
-    assert m.underserved_gross == pytest.approx(2 * 1000 * 45 * 9.99)
+    assert m.underserved_revenue == pytest.approx(2 * 1000 * 45 * 9.99 * 0.915 * 0.9 * 0.7)
 
 
 def test_market_stats_without_demand_games():
     m = market_stats([g(40, n=10)], min_reviews=100, lo=5, hi=70)
-    assert (m.n_demand, m.gap, m.median_rating, m.underserved_gross) == (0, 0.0, 0.0, 0.0)
+    assert (m.n_demand, m.gap, m.median_rating, m.underserved_revenue) == (0, 0.0, 0.0, 0.0)
     assert market_stats([], 100, 5, 70).n_games == 0
 
 
@@ -38,7 +38,7 @@ def test_summary_is_ascii():
 
 def test_well_served_market_gets_a_notice():
     stats = MarketStats(n_games=50, n_demand=20, n_underserved=1, n_well_served=9, median_rating=88,
-                        underserved_gross=0, gap=0.1)
+                        underserved_revenue=0, gap=0.1)
     assert "Audience already well served" in [n.title for n in post(tag_result(market=stats))]
     few = stats.model_copy(update={"n_well_served": 3, "gap": 0.25})  # too few games to judge
     assert "Audience already well served" not in [n.title for n in post(tag_result(market=few))]
@@ -90,7 +90,7 @@ def test_market_rank_puts_tags_whose_earlier_games_became_hits_first():
 
     def row(tag, demand, entrants, hits):
         stats = MarketStats(n_games=demand, n_demand=demand, n_underserved=0, n_well_served=demand,
-                            median_rating=80, underserved_gross=0, gap=0)
+                            median_rating=80, underserved_revenue=0, gap=0)
         return TagMarket(tag=tag, stats=stats, entrants=entrants, hits=hits)
 
     rows = [row("Indie", 9000, 4000, 200), row("Rugby", 20, 4, 3), row("Job Sim", 130, 40, 8),
@@ -175,6 +175,7 @@ def test_no_price_range_with_too_few_paid_games_or_in_old_runs():
     old = MarketStats.model_validate({"n_games": 5, "n_demand": 4, "n_underserved": 2, "n_well_served": 1,
                                       "median_rating": 60, "underserved_gross": 1, "gap": 0.5})
     assert old.price_median is None and market.price_text(old) == ""
+    assert "revenue" not in market.summary(old)  # it kept the gross, which isn't shown any more
 
 
 def test_related_tags_offers_shared_tags_for_narrowing():
