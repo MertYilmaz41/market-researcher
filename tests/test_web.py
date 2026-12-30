@@ -451,6 +451,7 @@ def test_game_json_prices_revenue_by_review_language():
     g = server.game_json(a)
     assert g["box"]["gross_mid"] == pytest.approx(before / 2) and "50% of reviews in Turkish" in g["price_basis"]
     assert g["price"] == a.game.base_price
+    assert 0 < g["after_steam"]["low"] < g["after_steam"]["mid"] < g["after_steam"]["high"] < g["box"]["gross_high"]
 
 
 def test_shortlist_star_note_csv_and_remove(client, monkeypatch, run_store):
