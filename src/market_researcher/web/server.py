@@ -21,7 +21,7 @@ from .. import boxmethod, config, market, notices, peers, pipeline, risk, runs, 
 from ..http import HttpClient
 from ..i18n import LANGS, N_, _, lang, use
 from ..mining import llm
-from ..models import Analysis
+from ..models import Analysis, Game
 from ..report import price_basis, rank, ranking_csv, rating_source_text, render, shortlist_csv, slug
 from ..sources import steam_store
 
@@ -143,7 +143,7 @@ def _http() -> HttpClient:
 def game_json(a: Analysis) -> dict:
     """Everything the frontend needs for one game; no math happens in JS."""
     g = a.game
-    box = boxmethod.estimate(g.reviews, g.box_price)
+    box = boxmethod.estimate(g)
     recent, total, _age = risk.recent_activity(a.histogram, a.analyzed_at)
     data = a.model_dump(mode="json")
     # Text in the request's language: flag messages, complaint names, design pillars, trends.
@@ -162,7 +162,6 @@ def game_json(a: Analysis) -> dict:
         price=g.base_price,
         price_basis=price_basis(g),
         box=box.model_dump(),
-        after_steam=dict(zip(("low", "mid", "high"), boxmethod.after_steam(g))),
         excluded=a.excluded,
         has_histogram=a.has_histogram,
         recent_reviews=recent,
@@ -198,7 +197,7 @@ def _run(job_id: str) -> None:
             g = job.games.setdefault(appid, {"name": name, "score": None, "rating": None, "reviews": None, "revenue": None})
             if stage == "done" and a is not None:
                 g.update(score=a.opportunity.score, rating=a.game.rating, reviews=a.game.reviews,
-                         revenue=boxmethod.estimate(a.game.reviews, a.game.box_price).gross_mid)  # 0: free to play
+                         revenue=boxmethod.estimate(a.game).revenue_mid)  # 0: free to play
             elif stage == "done":
                 stage = "failed"
             g.update(stage=stage, done=done, total=total, moved=_now())
@@ -493,7 +492,7 @@ def _snapshot_of(a: Analysis, source: str, run_id: str | None) -> dict:
     top = a.mining.categories[0] if a.mining and a.mining.categories else None
     return {"name": a.game.name, "score": a.opportunity.score, "rating": a.game.rating, "reviews": a.game.reviews,
             "complaint": top.label if top else "", "complaint_share": top.share if top else None,
-            "revenue": boxmethod.estimate(a.game.reviews, a.game.box_price).gross_mid,  # 0: free to play
+            "net_revenue": boxmethod.estimate(a.game).revenue_mid,  # 0: free to play
             "store_url": a.game.store_url, "source": source, "run_id": run_id}
 
 
@@ -508,9 +507,10 @@ def _snapshot(job_id: str, appid: int) -> dict:
 
 
 def _add_revenue(g: dict) -> dict:
-    """Games starred before snapshots kept the revenue get it once, saved: from their saved run, else from
-    the snapshot's reviews and Steam's price (one cached appdetails request). None if neither is known."""
-    if "revenue" in g:
+    """Games starred before snapshots kept today's revenue (none, or "revenue": the gross, before #48) get it
+    once, saved: from their saved run, else from the snapshot's reviews and Steam's price (one cached
+    appdetails request). None if neither is known."""
+    if "net_revenue" in g:
         return g
     a = None
     if g.get("run_id"):
@@ -520,17 +520,18 @@ def _add_revenue(g: dict) -> dict:
         except HTTPException:  # the run was deleted
             pass
     if a:
-        snapshot = _snapshot_of(a, g["source"], g["run_id"])
+        game = a.game
     else:
         try:
             d = steam_store.app_details(_http(), g["appid"])
         except Exception:  # offline or Steam down: try again next time
             d = None
         if d is None or not (d.is_free or d.price_initial_cents):
-            return {**g, "revenue": None}
-        price = 0 if d.is_free else d.price_initial_cents / 100
-        snapshot = {k: v for k, v in g.items() if k not in ("appid", "added", "note")}
-        snapshot["revenue"] = boxmethod.estimate(g["reviews"], price).gross_mid
+            return {**g, "net_revenue": None}
+        game = Game(appid=g["appid"], name=g["name"], positive=g["reviews"], negative=0,
+                    initial_price_cents=0 if d.is_free else d.price_initial_cents)
+    snapshot = {k: v for k, v in g.items() if k not in ("appid", "added", "note", "revenue")}
+    snapshot["net_revenue"] = boxmethod.estimate(game).revenue_mid
     _runs.star(g["appid"], snapshot)
     return {**g, **snapshot}
 

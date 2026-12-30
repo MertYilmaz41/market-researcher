@@ -366,7 +366,7 @@ def test_ui_overview_and_history_tabs(base_url, browser):
     # Overview: the score ring with its verdict and why, the four facts, links to the other tabs.
     assert page.get_attribute("#panel-tab-0", "aria-selected") == "true"
     assert page.is_visible("#panel .score-ring") and page.text_content("#panel .why .verdict")
-    assert page.locator("#panel .facts .stat").count() == 5  # with "Left after Steam"
+    assert page.locator("#panel .facts .stat").count() == 4
     assert "[object" not in page.inner_text("#panel")  # nested nodes are appended, never stringified
     # Regional prices: on request, cheapest in dollars first.
     page.click("#panel .prices button:has-text('Show the price in every region')")

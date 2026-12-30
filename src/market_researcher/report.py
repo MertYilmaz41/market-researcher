@@ -71,7 +71,7 @@ def severity(level: str) -> str:
 
 
 def box(a: Analysis):
-    return boxmethod.estimate(a.game.reviews, a.game.box_price)
+    return boxmethod.estimate(a.game)
 
 
 LANGUAGE_NAMES = {"turkish": N_("Turkish"), "schinese": N_("Simplified Chinese"), "russian": N_("Russian"),
@@ -88,15 +88,8 @@ def price_basis(game: Game) -> str:
              average=fmt_price(game.box_price), parts=", ".join(parts), us=fmt_price(game.base_price))
 
 
-def after_steam_text(game: Game) -> str:
-    """What is left after Steam, for the CLI and the report (the page has its own box)."""
-    low, mid, high = boxmethod.after_steam(game)
-    return _("Left after VAT, refunds and Steam's share: ~{mid} ({low} - {high}), before discounts and the publisher's share",
-             mid=money(mid), low=money(low), high=money(high))
-
-
-def gross(a: Analysis) -> str:
-    return "F2P" if not a.game.base_price else money(box(a).gross_mid)
+def revenue(a: Analysis) -> str:
+    return "F2P" if not a.game.base_price else money(box(a).revenue_mid)
 
 
 def top_complaint(a: Analysis) -> str:
@@ -224,9 +217,8 @@ def render(
         score_text=score_text,
         peers_text=scoring.peers_text,
         box=box,
-        gross=gross,
+        revenue=revenue,
         price_basis=price_basis,
-        after_steam_text=after_steam_text,
         top_complaint=top_complaint,
         risk_codes=risk_codes,
         recent_text=recent_text,
@@ -241,7 +233,7 @@ def ranking_csv(ranked: list[Analysis], changes: dict[int, float | None] | None 
     out = io.StringIO()
     w = csv.writer(out, lineterminator="\n")
     w.writerow(["rank", "appid", "name", "score", "score_change", "reviews", "pct_positive",
-                "reviews_last_12_months", "pct_positive_last_12_months", "est_gross_x45", "est_after_steam_x45", "top_complaint", "risks", "store_url"])
+                "reviews_last_12_months", "pct_positive_last_12_months", "est_revenue_x45", "top_complaint", "risks", "store_url"])
     for i, a in enumerate(ranked, 1):
         change = changes.get(a.game.appid, "")
         recent, total, _age = risk.recent_activity(a.histogram, a.analyzed_at)
@@ -250,8 +242,7 @@ def ranking_csv(ranked: list[Analysis], changes: dict[int, float | None] | None 
             i, a.game.appid, a.game.name, "" if a.opportunity.score is None else round(a.opportunity.score),
             "new" if a.game.appid in changes and change is None else ("" if change == "" else round(change)),
             a.game.reviews, round(a.game.rating), recent if total else "", "" if lately is None else round(lately),
-            round(box(a).gross_mid) if a.game.base_price else "",
-            round(boxmethod.after_steam(a.game)[1]) if a.game.base_price else "", top_complaint(a), risk_codes(a), a.game.store_url,
+            round(box(a).revenue_mid) if a.game.base_price else "", top_complaint(a), risk_codes(a), a.game.store_url,
         ])
     return out.getvalue()
 

@@ -19,7 +19,7 @@ from .models import Analysis, GameSummary, MiningResult
 from .market import MIN_TRACK_ENTRANTS
 from .pipeline import (TagResult, UnknownTag, analyze_game, regional_prices, rescore, review_sample,
                        run_markets, run_tag, tag_games, tag_label, verify_games)
-from .report import (after_steam_text, money, percent, price_basis, rank, rating_source_text, recent_text, render,
+from .report import (money, percent, price_basis, rank, rating_source_text, recent_text, render,
                      risk_label, score_text, severity, slug)
 
 app = typer.Typer(help="Find underserved Steam audiences (CodeMonkey's method).", no_args_is_help=True)
@@ -150,7 +150,7 @@ def discover(
         table.add_column(col, justify=just)
 
     for g in hits:
-        est = boxmethod.estimate(g.reviews, g.base_price)
+        est = boxmethod.estimate(g)
         reviews = f"[bold]{num(g.reviews)}[/]" if g.reviews >= config.IDEAL_REVIEWS else num(g.reviews)
         color = "red" if g.rating < 40 else "yellow"
         free = g.base_price == 0
@@ -158,11 +158,11 @@ def discover(
         table.add_row(
             str(g.appid), name, reviews, f"[{color}]{percent(g.rating)}[/]",
             "F2P" if free else fmt("${x:.2f}", x=g.base_price), num(est.units_mid),
-            "n/a" if free else f"{money(est.gross_low)} - {money(est.gross_high)}",
+            "n/a" if free else f"{money(est.revenue_low)} - {money(est.revenue_high)}",
         )
     console.print(table)
-    console.print("[dim]" + _("Bold review counts = 500+ (ideal demand). Gross uses the undiscounted price, "
-                              "before Steam's cut, regional pricing and discounts.") + "[/]")
+    console.print("[dim]" + _("Bold review counts = 500+ (ideal demand). Revenue is at the US price, after VAT, refunds "
+                              "and Steam's share, before discounts and the publisher's share.") + "[/]")
     if not_games:
         console.print("[dim]" + _("Excluded non-games: {names}", names=", ".join(not_games)) + "[/]")
     console.print("[dim]" + _("Next: mr analyze <AppID>, or mr report --tag ...") + "[/]")
@@ -366,7 +366,7 @@ def markets(
         table.add_row(str(i), r.tag, num(m.n_games), num(m.n_demand), f"[bold]{num(m.n_underserved)}[/]",
                       num(m.n_well_served), fmt("{x:.0%}", x=m.gap),
                       fmt("{x:.0%} ({h}/{n})", x=r.hits / r.entrants, h=r.hits, n=r.entrants)
-                      if r.entrants >= MIN_TRACK_ENTRANTS else "-", money(m.underserved_gross))
+                      if r.entrants >= MIN_TRACK_ENTRANTS else "-", "-" if m.underserved_revenue is None else money(m.underserved_revenue))
     console.print(table)
     console.print("[dim]" + _("Ranked by the earlier entrants' hit rate: of the games the store dates 48-24 months ago, the share now at 500+ reviews and 80%+ positive. In a backtest it was the one market measure that predicted how new games did; well-served games, market size and the unmet share (underserved / (underserved + well served)) did not.") + " " + _("Sorted by the low end of that rate's 95% range, so a tag with few such games needs a clearly higher rate to rank high.") + " " + _("A tag counts the games that have it among their first 7 tags, so it has fewer games than its search finds.") + "[/]")
     if result.skipped:
@@ -412,12 +412,11 @@ def _print_analysis(a: Analysis) -> None:
     if game.tags:
         console.print(_("Top tags: {tags}", tags=", ".join(list(game.tags)[:10])))
     if game.base_price:
-        est = boxmethod.estimate(game.reviews, game.box_price)
-        console.print(_("Box Method: ~{units} units (x45), revenue {low} - {high} (x30-x100)",
-                        units=num(est.units_mid), low=money(est.gross_low), high=money(est.gross_high)))
+        est = boxmethod.estimate(game)
+        console.print(_("Box Method: ~{units} units (x45), revenue {low} - {high} (x30-x100) after VAT, refunds and Steam's share",
+                        units=num(est.units_mid), low=money(est.revenue_low), high=money(est.revenue_high)))
         if basis := price_basis(game):
             console.print(f"[dim]{basis}[/]")
-        console.print(after_steam_text(game))
     o = a.opportunity
     head = (_("Opportunity score: not measured") if o.score is None
             else _("Opportunity score: {score:.0f}/100", score=o.score))

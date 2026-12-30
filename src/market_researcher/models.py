@@ -57,7 +57,7 @@ class Game(BaseModel):
 
     @property
     def box_price(self) -> float:
-        """What the Box Method multiplies copies by: base_price, or for reviews in language_prices that
+        """The average full price of a copy: base_price, or for reviews in language_prices that
         country's price, averaged by share."""
         return self.base_price + sum(p.share * (p.usd - self.base_price) for p in self.language_prices)
 
@@ -260,6 +260,6 @@ class BoxEstimate(BaseModel):
     units_low: int
     units_mid: int
     units_high: int
-    gross_low: float
-    gross_mid: float
-    gross_high: float
+    revenue_low: float  # USD, after VAT, refunds and Steam's share
+    revenue_mid: float
+    revenue_high: float

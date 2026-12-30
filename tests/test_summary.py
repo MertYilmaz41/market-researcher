@@ -44,7 +44,7 @@ def test_evidence_reads_the_ranked_games_only():
     dlc = analysis(90, "Some DLC", [flag("not_game", "high")], appid=9)
     games = [analysis(60 - i, f"Game {i}", appid=i + 1) for i in range(config.SUMMARY_GAMES + 2)]
     m = MarketStats(n_games=50, n_demand=20, n_underserved=8, n_well_served=4, median_rating=60,
-                    underserved_gross=1e6, gap=8 / 12)
+                    underserved_revenue=1e6, gap=8 / 12)
     text, names = summary.evidence("Job Simulator", games + [dlc], m)
     assert names == [f"Game {i}" for i in range(config.SUMMARY_GAMES)]  # top N by score, DLC excluded
     assert "Some DLC" not in text and "Whole tag: 50 games" in text and "# Tag: Job Simulator" in text
