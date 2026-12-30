@@ -245,7 +245,8 @@ circle.logo-fg { fill: var(--logo-fg); }
 }
 .searchbox:focus-within { border-color: var(--accent); }
 .searchbox:has(input.invalid) { outline: 2px solid var(--bad); border-color: transparent; }
-.searchbox #run { height: 34px; padding: 0 14px; font-size: 13px; }
+/* flex: none: .liquid's overflow: hidden would let many tag chips squeeze it below its label (#49) */
+.searchbox #run { flex: none; height: 34px; padding: 0 14px; font-size: 13px; }
 .combo { position: static; flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: 14px; cursor: text; }
 .search-icon { flex: none; color: var(--muted); }
 .combo > input {
